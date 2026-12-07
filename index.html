@@ -52,7 +52,7 @@
     #shop-stock-catalog .table {background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-block:7px 10px}
     #shop-stock-catalog .scroll {max-height:30rem;overflow:auto}
     #shop-stock-catalog .scroll th {position:sticky;top:0;z-index:1}
-    #shop-stock-catalog .picker-list {display:grid;gap:5px;padding:6px;margin-block:7px 10px;max-height:15rem;overflow:auto}
+    #shop-stock-catalog .picker-list {display:grid;gap:5px;padding:6px;margin-block:7px 10px}
     #shop-stock-catalog .picker-list button {width:100%;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:5px 12px;text-align:start}
     #shop-stock-catalog .picker-list button span:last-child {font-weight:400}
     #shop-stock-catalog table {border-collapse:collapse;width:100%;table-layout:fixed}
@@ -69,6 +69,9 @@
     #shop-stock-catalog .metric.warm,#shop-stock-catalog .badge.hold {background:var(--gold-bg);color:var(--gold)}
     #shop-stock-catalog .suggestions {display:grid;gap:7px;margin-top:12px;padding:0;list-style:none}
     #shop-stock-catalog .suggestions li {display:grid;grid-template-columns:minmax(88px,.65fr) minmax(135px,1fr) minmax(130px,2fr);gap:10px;align-items:center;padding:11px 13px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+    #shop-stock-catalog .suggestions li.is-ordered {background:light-dark(#e3f5e8,#203e31);border-color:light-dark(#74a783,#679776)}
+    #shop-stock-catalog .suggestions .order-check {display:flex;align-items:center;gap:7px;width:fit-content;min-height:32px;margin-top:3px;cursor:pointer}
+    #shop-stock-catalog .order-check input {width:18px;height:18px;min-height:0;margin:0;accent-color:light-dark(#21643b,#77c997)}
     #shop-stock-catalog .badge {background:var(--soft);color:var(--accent);border-radius:8px;padding:5px 7px;font-weight:700;width:fit-content}
     #shop-stock-catalog .badge.wait {background:var(--bg);color:var(--muted)}
     #shop-stock-catalog .message {padding:7px 0;color:var(--gold)}
@@ -78,7 +81,7 @@
       #shop-stock-catalog .search {grid-template-columns:1fr}
       #shop-stock-catalog th,#shop-stock-catalog td {padding:7px 5px}
       #shop-stock-catalog .suggestions li {grid-template-columns:auto 1fr}
-      #shop-stock-catalog .suggestions li p {grid-column:1/-1}
+      #shop-stock-catalog .suggestion-detail {grid-column:1/-1}
     }
 
 
@@ -115,7 +118,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       period:"Last 7 days, including today", otherCosts:"Other expenses in this period (₹)", applyCosts:"Update profit",
       profitNote:"Sales revenue minus the cost of goods sold, spoilage, and entered expenses.",
       missingPrices:"Some recorded sales are missing prices and are excluded from the totals.",
-      attention:"What needs attention today?", buy:"Buy today", wait:"Wait", hold:"Hold off",
+      attention:"What needs attention today?", buy:"Buy today", wait:"Wait", hold:"Hold off", ordered:"Ordered",
       risk:(count)=>`About ${count} may go unsold before expiry.`, weak:"Low demand or a recent gross loss.",
       order:(quantity)=>`Order ${quantity} units. Stock may run out before replenishment.`, okay:"Stock and expected deliveries cover demand for now."
     },
@@ -139,7 +142,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       period:"आज समेत पिछले 7 दिन", otherCosts:"इस अवधि के दूसरे खर्च (₹)", applyCosts:"मुनाफ़ा अपडेट करें",
       profitNote:"बिक्री की रकम से बिके और खराब हुए माल की लागत और दर्ज खर्च घटाए गए हैं।",
       missingPrices:"कुछ दर्ज बिक्री के दाम उपलब्ध नहीं हैं। उन्हें कुल में शामिल नहीं किया गया है।",
-      attention:"आज किस सामान पर ध्यान दें?", buy:"आज खरीदें", wait:"अभी रुकें", hold:"अभी न खरीदें",
+      attention:"आज किस सामान पर ध्यान दें?", buy:"आज खरीदें", wait:"अभी रुकें", hold:"अभी न खरीदें", ordered:"ऑर्डर दे दिया",
       risk:(count)=>`एक्सपायरी से पहले लगभग ${count} की बिक्री बाकी रह सकती है।`, weak:"माँग कम है या हाल की बिक्री में घाटा हुआ है।",
       order:(quantity)=>`${quantity} इकाइयाँ मँगाएँ। डिलीवरी से पहले स्टॉक खत्म हो सकता है।`, okay:"अभी का स्टॉक और आने वाला माल फ़िलहाल काफ़ी है।"
     }
@@ -189,6 +192,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   const milk500 = seed("Milk","500 mL",{opening:36,cost:25,price:30,history:Array(60).fill(8),incoming:12,received:8,sold:6});
   seed("Brown rice","1 kg",{opening:25,cost:73,price:85,history:Array.from({length:60},(_,i)=>i%10===2||i%10===5||i%10===8?1:0),expiry:isoDay(7),spoilage:2});
   const tabs = ["goods","stock","profit","advice"];
+  const orderedItems = new Set();
   const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,otherCosts:0,source:"",synced:0,message:"",panel:"",pending:false,sampleEdits:0,stockMessage:"",showAll:false};
   const available = (item) => Math.max(0,item.opening+item.received-item.sold);
   const incoming = (item) => Math.max(0,item.incoming-item.received);
@@ -234,7 +238,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       return;
     }
     if (state.tab==="stock") {
-      target.innerHTML=count+`<div class="picker-list" role="group" aria-label="${t.name}">${list.map(item=>`
+      target.innerHTML=count+`<div class="picker-list scroll" role="group" aria-label="${t.name}">${list.map(item=>`
         <button type="button" data-item="${item.id}" aria-pressed="${state.item===item.id}">
         <span>${esc(productLabel(item))}</span><span>${t.onShelf} ${fmt(available(item))}</span></button>`).join("")}</div>`;
       return;
@@ -321,8 +325,12 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const waits=list.filter(item=>item.type==="wait");
     const examples=[...list.filter(item=>item.type==="buy"), ...list.filter(item=>item.type==="hold"), ...(state.showAll?waits:waits.slice(0,3))];
     const more=waits.length>3?`<button data-showall aria-pressed="${!!state.showAll}">${state.showAll?t.fewer:t.showAll(waits.length)}</button>`:"";
-    return `<h2>${t.attention}</h2><ul class="suggestions">${examples.map(({item,type,detail})=>`
-      <li><span class="badge ${type}">${t[type]}</span><button class="product" data-item="${item.id}">${esc(productLabel(item))}</button><p>${esc(detail)}</p></li>`).join("")}</ul>${more}`;
+    return `<h2>${t.attention}</h2><ul class="suggestions">${examples.map(({item,type,detail})=>{
+      const ordered=type==="buy" && orderedItems.has(item.id);
+      const name=esc(productLabel(item));
+      const orderCheck=type==="buy"?`<label class="order-check"><input type="checkbox" data-order-item="${item.id}" aria-label="${t.ordered}: ${name}" ${ordered?"checked":""}>${t.ordered}</label>`:"";
+      return `<li class="${ordered?"is-ordered":""}"><span class="badge ${type}">${t[type]}</span><button class="product" data-item="${item.id}">${name}</button><div class="suggestion-detail"><p>${esc(detail)}</p>${orderCheck}</div></li>`;
+    }).join("")}</ul>${more}`;
   }
 
   function render() {
@@ -341,6 +349,13 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     renderTable();
   });
   app.addEventListener("change",event=>{
+    const orderItem=event.target.dataset.orderItem;
+    if (orderItem) {
+      if (event.target.checked) orderedItems.add(orderItem);
+      else orderedItems.delete(orderItem);
+      event.target.closest("li").classList.toggle("is-ordered",event.target.checked);
+      return;
+    }
     if (event.target.matches("[data-sort]")) state.sort=event.target.value;
     else if (event.target.matches("[data-category]")) state.category=event.target.value;
     else return;
