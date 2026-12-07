@@ -13,14 +13,14 @@ Download or clone the repository, then open `index.html` in a modern browser. Th
 
 | Tab | What you can do |
 | --- | --- |
-| Add Goods | Browse or search a scrollable catalog of 240 sample products. Pick a size or brand variant, or add a product with its name, optional brand, size, category, opening stock and optional purchase and selling prices. |
-| Stock Updates | Record daily unit sales and receipts by variant and set an optional expiry date. The prototype calculates shelf stock from the recorded quantities and tracks incoming stock separately. |
+| Add Goods | Browse or search a scrollable catalog of 240 sample products. Pick a size or brand variant, or enter your own goods with stock details, supplier lead time and an optional expiry date. |
+| Stock Updates | Record daily unit sales and receipts by variant. The prototype calculates shelf stock from the recorded quantities and tracks incoming stock separately. Enter an optional expected delivery date for an existing order. |
 | Profit & Loss | Review recorded sales margins using purchase and selling prices, see spoilage costs and record other expenses to calculate the resulting profit or loss. |
 | Recommendations | Review reorder quantities and see when to wait or hold based on estimated demand, supplier lead time, incoming stock and expiry risk. |
 
 ## How reorder suggestions work
 
-Demand is estimated per variant. The prototype uses a 15-day daily sales average when at least 15 units sold during that period. For slower movers it uses a 60-day average. It compares estimated time to stockout with the supplier lead time from the sample data, or a two-day default for newly added products, taking incoming stock into account where applicable. Excess units likely to expire, zero estimated demand or recorded spoilage costs exceeding gross sales margin can trigger a hold.
+Demand is estimated per variant. The prototype uses a 15-day daily sales average when at least 15 units sold during that period. For slower movers it uses a 60-day average. It compares estimated time to stockout with the supplier's lead time. The estimate counts the unreceived balance of an order when its expected delivery date is today or later and falls before shelf stock is projected to run out. Excess units likely to expire, zero estimated demand or recorded spoilage costs exceeding the profit on recorded sales can trigger a hold. Stock already past its expiry date is flagged for removal.
 
 ## Demo assumptions
 
