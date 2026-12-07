@@ -14,8 +14,8 @@ Download or clone the repository, then open `index.html` in a modern browser. Ke
 | Tab | What you can do |
 | --- | --- |
 | Add Goods | Browse 240 sample products, add items manually, or import an Excel (.xlsx) inventory. |
-| Stock Updates | Edit sales, receipts, buy and sell prices, and expiry by product. Shelf stock reflects the recorded quantities and incoming stock remains separate. |
-| Profit & Loss | Review recorded sales margins using purchase and selling prices, see spoilage costs and record other expenses to calculate the resulting profit or loss. |
+| Stock Updates | Edit sales, receipts, damaged units, prices, and expiry, or upload a daily Excel sheet. Sold and damaged units reduce shelf stock. |
+| Profit & Loss | Review recorded sales margins, damage and spoilage losses at buy price, and entered expenses. |
 | Recommendations | Review reorder quantities and see when to wait or hold based on estimated demand, supplier lead time, incoming stock and expiry risk. |
 
 ## How reorder suggestions work
@@ -24,10 +24,16 @@ Demand is estimated per variant. The prototype uses a 15-day daily sales average
 
 ## Demo assumptions
 
-The starting catalog, inventory records and supplier data are samples. Imported products can use recorded sales for today to estimate demand. The workbook format does not provide sales history.
+The starting catalog, inventory records and supplier data are samples. Imported products estimate demand from up to 15 recorded sales days, including any sales entered today. The inventory workbook does not supply historical sales.
 
 ## Import an inventory
 
 In **Add Goods**, select **Import spreadsheet**, choose an `.xlsx` file under 5 MB, then select **Import workbook**. Use the **Inventory** sheet or make inventory the first worksheet. The required headers are `Product ID`, `Product`, `Pack size` and `Stock units`. Optional headers are `Brand` or `Sample brand`, `Category`, `Batch ID`, `Expiry date`, `Cost (INR)` and `Price (INR)`. The included workbook format uses one row and one batch per product ID.
 
-The first import replaces the sample catalog and keeps manually added products. Each later import updates matching product IDs, enters their stock counts from the workbook and resets their daily sales and receipt entries. Other products stay in the catalog. The app reads the file locally and stores inventory and edits in the current browser. To bring in edits made in Excel or Google Sheets, save or download the workbook as `.xlsx` and import it again.
+The first import replaces the sample catalog and keeps manually added products. A later inventory import updates matching product IDs, replaces their stock counts, and resets their daily sales, receipts and damaged units. Other products stay in the catalog. The app reads Excel files locally and stores inventory and edits in the current browser.
+
+## Upload daily stock totals
+
+In **Stock Updates**, download the daily template. It lists the current inventory and product IDs. Enter the day's total **Units sold**, **Units received**, and **Damaged or spoiled units** where applicable. Save the workbook and use **Upload daily Excel** on the same screen.
+
+Each populated quantity replaces that field's total for today. Leave a cell blank to keep its current value, or enter zero to clear the quantity. The app validates all rows before applying changes and rejects duplicate or unknown product IDs. If supplied, a row's date must match today. Re-uploading an identical file leaves the totals unchanged. For the next day, download a fresh template. Daily entries roll over when the app next opens or refreshes its view. Closing stock carries forward, and the previous day's damage is recorded at the buy price used when the day closed.

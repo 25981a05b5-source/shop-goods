@@ -120,11 +120,17 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       choose:"Search, then select the product to update.",
       sold:"Units sold today", received:"Units received today", expiry:"Expiry date (optional)", remains:"Left on shelf",
       pending:"Still on the way", expectedDelivery:"Expected delivery date (optional)", update:"Save update", saved:"Stock updated.",
-      stockError:"Enter valid quantities. Sales can’t exceed available stock.",
+      damaged:"Units damaged or spoiled today", damageLoss:"Damage and spoilage loss",
+      stockError:"Enter valid quantities. Units sold and damaged together can’t exceed available stock.",
+      dailyUpload:"Upload daily Excel", dailyTemplate:"Download daily template",
+      dailyHelp:"Use today's totals per Product ID. Blank quantities keep the existing entry. Re-uploading replaces the entered totals.",
+      dailyDone:(count)=>`${count} products updated.`, dailyHeaders:"Include Product ID and at least one daily quantity column from the template.",
+      dailyRow:(row)=>`Row ${row} has an unknown or duplicate product ID, an invalid quantity, or more units sold and damaged than available.`,
+      dailyDate:(row)=>`Row ${row} is dated for a different day. Upload today's totals.`,
       gross:"Profit on recorded sales", spoilage:"Spoilage cost", result:"Actual profit", cost:"Buy price", price:"Sell price",
       period:"Last 7 days, including today", otherCosts:"Other expenses in this period (₹)", applyCosts:"Update profit",
       profitNote:"Sales revenue minus the cost of goods sold, spoilage, and entered expenses.",
-      missingPrices:"Some recorded sales are missing prices and are excluded from the totals.",
+      missingPrices:"Sales and losses with missing prices are excluded from the totals.",
       attention:"What needs attention today?", buy:"Buy today", wait:"Wait", hold:"Hold off", ordered:"Ordered",
       risk:(count)=>`About ${count} may go unsold before expiry.`, weak:"Low demand or a recent gross loss.",
       order:(quantity)=>`Order ${quantity} units. Stock may run out before replenishment.`, okay:"Stock and expected deliveries cover demand for now."
@@ -149,11 +155,17 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       choose:"सामान खोजें, फिर स्टॉक अपडेट करने के लिए उसे चुनें।",
       sold:"आज बिकी मात्रा", received:"आज मिली मात्रा", expiry:"एक्सपायरी तारीख (ज़रूरी नहीं)", remains:"दुकान में बचा",
       pending:"अभी आने वाला", expectedDelivery:"डिलीवरी की अनुमानित तारीख (ज़रूरी नहीं)", update:"अपडेट सेव करें", saved:"स्टॉक अपडेट हो गया।",
-      stockError:"सही मात्रा लिखें। बिक्री उपलब्ध स्टॉक से ज़्यादा नहीं हो सकती।",
+      damaged:"आज खराब या क्षतिग्रस्त इकाइयाँ", damageLoss:"खराब माल का नुकसान",
+      stockError:"सही मात्रा लिखें। बिकी और खराब इकाइयों का जोड़ उपलब्ध स्टॉक से अधिक नहीं हो सकता।",
+      dailyUpload:"आज की Excel फ़ाइल अपलोड करें", dailyTemplate:"आज का टेम्पलेट डाउनलोड करें",
+      dailyHelp:"हर उत्पाद आईडी के लिए आज की कुल मात्रा लिखें। खाली मात्रा से मौजूदा एंट्री नहीं बदलेगी। दोबारा अपलोड करने पर मात्रा अपडेट होगी।",
+      dailyDone:(count)=>`${count} उत्पाद अपडेट हुए।`, dailyHeaders:"Product ID और टेम्पलेट से कम से कम एक दैनिक मात्रा का कॉलम जोड़ें।",
+      dailyRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, मात्रा या उपलब्ध स्टॉक जाँचें।`,
+      dailyDate:(row)=>`पंक्ति ${row} की तारीख आज की नहीं है। आज की कुल मात्रा अपलोड करें।`,
       gross:"दर्ज बिक्री पर मुनाफ़ा", spoilage:"खराब माल की लागत", result:"असल मुनाफ़ा", cost:"खरीद दाम", price:"बिक्री दाम",
       period:"आज समेत पिछले 7 दिन", otherCosts:"इस अवधि के दूसरे खर्च (₹)", applyCosts:"मुनाफ़ा अपडेट करें",
       profitNote:"बिक्री की रकम से बिके और खराब हुए माल की लागत और दर्ज खर्च घटाए गए हैं।",
-      missingPrices:"कुछ दर्ज बिक्री के दाम उपलब्ध नहीं हैं। उन्हें कुल में शामिल नहीं किया गया है।",
+      missingPrices:"जिन बिक्री या नुकसान के दाम उपलब्ध नहीं हैं, उन्हें कुल में शामिल नहीं किया गया है।",
       attention:"आज किस सामान पर ध्यान दें?", buy:"आज खरीदें", wait:"अभी रुकें", hold:"अभी न खरीदें", ordered:"ऑर्डर दे दिया",
       risk:(count)=>`एक्सपायरी से पहले लगभग ${count} की बिक्री बाकी रह सकती है।`, weak:"माँग कम है या हाल की बिक्री में घाटा हुआ है।",
       order:(quantity)=>`${quantity} इकाइयाँ मँगाएँ। डिलीवरी से पहले स्टॉक खत्म हो सकता है।`, okay:"अभी का स्टॉक और आने वाला माल फ़िलहाल काफ़ी है।"
@@ -206,7 +218,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   const tabs = ["goods","stock","profit","advice"];
   const sampleIds = new Set(items.map(item=>item.id));
   const storageKey = "shop-goods.inventory.v1";
-  const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,otherCosts:0,importName:"",message:"",panel:"",pending:false,stockMessage:"",showAll:false,storageError:false};
+  const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,otherCosts:0,importName:"",message:"",dailyMessage:"",panel:"",pending:false,stockMessage:"",showAll:false,storageError:false,day:isoDay(0)};
   const orderedItems = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -214,6 +226,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       items=saved.items.map(addIndex);
       state.importName=saved.importName || "";
       state.otherCosts=saved.otherCosts || 0;
+      state.day=saved.day || state.day;
       saved.orderedItems?.forEach(id=>orderedItems.add(id));
     }
   } catch (error) {
@@ -221,7 +234,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   }
   function saveInventory() {
     try {
-      localStorage.setItem(storageKey,JSON.stringify({items,importName:state.importName,
+      localStorage.setItem(storageKey,JSON.stringify({items,importName:state.importName,day:state.day,
         otherCosts:state.otherCosts,orderedItems:[...orderedItems]}));
       state.storageError=false;
     } catch {
@@ -230,7 +243,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   }
   const allCategories = () => [...new Set([...categories,...items.map(item=>item.category)])];
   const categoryLabel = (t,id) => Object.hasOwn(t,id)?t[id]:id;
-  const available = (item) => Math.max(0,item.opening+item.received-item.sold);
+  const available = (item) => Math.max(0,item.opening+item.received-item.sold-(item.damaged??0));
   const incoming = (item) => Math.max(0,item.incoming-item.received);
   const daysFromToday = (date) => (Date.parse(date)-Date.parse(isoDay(0)))/86400000;
   const productLabel = (item) => `${item.brand} ${item.name} · ${item.size}`;
@@ -238,9 +251,35 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   const countSales = (item,days) => item.history.slice(0,days).reduce((sum,units)=>sum+units,0);
   const grossSales = (item) => knownPrices(item) ? (countSales(item,6)+item.sold)*(item.price-item.cost) : 0;
   const spoilageCost = (item) => item.spoilage*(item.cost||0);
+  const recentDamage = item => (item.damageHistory??[]).filter(entry=>daysFromToday(entry.day)>=-6);
+  const damageCost = item => (item.damaged??0)*(item.cost??0)+recentDamage(item).reduce((total,entry)=>total+(entry.loss??0),0);
+  const validStock = (item,sold,received,damaged) =>
+    [sold,received,damaged].every(value=>value===null || Number.isFinite(value) && value>=0) &&
+    Number(sold)+damaged<=item.opening+received+1e-9;
   const unitsSold = (item) => countSales(item,6)+item.sold;
   const knownPrices = (item) => item.price!==null && item.cost!==null;
   const recordedMargin = (item) => knownPrices(item) ? unitsSold(item)*(item.price-item.cost) : 0;
+
+  function rollStockDay() {
+    const elapsed=-daysFromToday(state.day);
+    if (!(elapsed>0)) return;
+    for (const item of items) {
+      const history=recentDamage(item);
+      if (item.damaged>0 && elapsed<=6) {
+        history.unshift({day:state.day,loss:item.cost===null?null:item.damaged*item.cost});
+      }
+      item.opening=available(item);
+      item.incoming=incoming(item);
+      item.history=[...Array(Math.min(60,elapsed-1)).fill(null),item.sold,...item.history].slice(0,60);
+      item.damageHistory=history;
+      item.sold=null;
+      item.received=0;
+      item.damaged=0;
+    }
+    state.day=isoDay(0);
+    state.dailyMessage="";
+    saveInventory();
+  }
 
   function results() {
     const tokens = normalize(state.queries[state.tab] || "").split(" ").filter(Boolean);
@@ -308,28 +347,39 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   function stock() {
     const t=words();
     const item=items.find(product=>product.id===state.item);
+    const daily=state.panel==="daily" ? `<form class="panel" data-daily-form><p class="muted">${t.dailyHelp}</p>
+      <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
+      <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.dailyUpload}</button>
+      <p class="message" data-import-status role="status"></p></form>` : "";
     const edit=item?`<form class="panel" data-stock-form><h3>${esc(productLabel(item))}</h3>
+      <p class="muted">Product ID: ${esc(item.sku||item.id)}</p>
       ${item.batchId?`<p class="muted">${t.batch}: ${esc(item.batchId)}</p>`:""}
       <div class="form-grid"><label>${t.sold}<input name="sold" type="number" min="0" step="any" value="${item.sold??""}"></label>
       <label>${t.received}<input name="received" type="number" min="0" step="any" value="${item.received}" required></label>
       <label>${t.cost} (₹)<input name="cost" type="number" min="0" step="0.01" value="${item.cost??""}"></label>
       <label>${t.price} (₹)<input name="price" type="number" min="0" step="0.01" value="${item.price??""}"></label>
       <label>${t.expiry}<input name="expiry" type="date" value="${esc(item.expiry)}"></label>
+      <label>${t.damaged}<input name="damaged" type="number" min="0" step="any" value="${item.damaged??0}" required></label>
       ${item.incoming>0?`<label>${t.expectedDelivery}<input name="expectedDelivery" type="date" value="${esc(item.expectedDelivery||"")}"></label>`:""}</div>
       <div class="metrics"><div class="metric"><span>${t.remains}</span><strong class="result">${fmt(available(item))}</strong></div>
       <div class="metric warm"><span>${t.pending}</span><strong class="result">${fmt(incoming(item))}</strong></div></div>
       <button class="primary">${t.update}</button><p class="message" role="status" data-stock-message>${state.stockMessage?t[state.stockMessage]:""}</p></form>`:"";
-    return `<h2>${t.stock}</h2><p class="muted">${t.choose}</p>${searchBar()}${edit}<div data-catalog></div>`;
+    return `<div class="row"><h2>${t.stock}</h2><div class="actions">
+      <button data-panel="daily">${t.dailyUpload}</button><button data-daily-template>${t.dailyTemplate}</button></div></div>
+      <p class="muted">${t.choose}</p>${daily}${state.dailyMessage?`<p class="message" role="status">${esc(state.dailyMessage)}</p>`:""}${searchBar()}${edit}<div data-catalog></div>`;
   }
 
   function profit() {
     const t=words();
-    const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+spoilageCost(item)],[0,0]);
-    const hasMissing=items.some(item=>unitsSold(item)>0&&!knownPrices(item));
+    const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+spoilageCost(item)+damageCost(item),summary[2]+(item.damaged??0)],[0,0,0]);
+    const hasMissing=items.some(item=>unitsSold(item)>0&&!knownPrices(item) ||
+      item.cost===null && (item.damaged>0 || item.spoilage>0) || recentDamage(item).some(entry=>entry.loss===null));
     const examples=state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
       ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
     return `<h2>${t.profit}</h2><p class="muted">${t.period}</p><div class="metrics">
-      ${[[t.gross,totals[0]],[t.spoilage,totals[1]],[t.result,totals[0]-totals[1]-state.otherCosts]].map(([label,value],index)=>`<div class="metric ${index===1?"warm":""}"><span>${label}</span><strong>${currency(value)}</strong></div>`).join("")}
+      <div class="metric"><span>${t.gross}</span><strong>${currency(totals[0])}</strong></div>
+      <div class="metric warm" data-damage-loss><span>${t.damageLoss}</span><strong>${currency(totals[1])}</strong><span>${t.damaged}: ${fmt(totals[2])}</span></div>
+      <div class="metric" data-actual-profit><span>${t.result}</span><strong>${currency(totals[0]-totals[1]-state.otherCosts)}</strong></div>
       </div><p class="muted">${t.profitNote}</p>${hasMissing?`<p class="message">${t.missingPrices}</p>`:""}
       <form class="panel" data-profit-form><div class="form-grid"><label>${t.otherCosts}<input type="number" min="0" step="0.01" name="expenses" value="${state.otherCosts}" required></label></div><button>${t.applyCosts}</button></form>
       <div class="table"><table><thead><tr><th>${t.name}</th><th>${t.cost}</th><th>${t.price}</th><th>${t.gross}</th></tr></thead><tbody>
@@ -339,7 +389,10 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   function recommendation(item) {
     const t=words();
     const recent=countSales(item,15);
-    const daily=item.sku?item.sold:recent>=15?recent/15:countSales(item,60)/60;
+    const reported=[item.sold,...item.history.slice(0,14)].filter(value=>value!==null);
+    const daily=item.sku?(reported.length?reported.reduce((sum,value)=>sum+value,0)/reported.length:null):
+      item.sold!==null?((item.sold+(recent>=15?countSales(item,14):countSales(item,59)))/(recent>=15?15:60)):
+      recent>=15?recent/15:countSales(item,60)/60;
     const onShelf=available(item);
     const expiryDays=item.expiry?daysFromToday(item.expiry):Infinity;
     const days=Math.max(0,expiryDays);
@@ -348,7 +401,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       return {type:"hold",detail:t.expired(fmt(onShelf)),priority:1,days:0};
     }
     if (daily===null) return {type:"hold",detail:t.salesNeeded,priority:1,days};
-    if (risk>0 || daily===0 || grossSales(item)<spoilageCost(item)) {
+    if (risk>0 || daily===0 || grossSales(item)<spoilageCost(item)+damageCost(item)) {
       return {type:"hold",detail:risk?t.risk(fmt(risk)):t.weak,priority:1,days};
     }
     const shelfDays=onShelf/daily;
@@ -378,6 +431,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   }
 
   function render() {
+    rollStockDay();
     const t=words();
     root.lang=lang;
     app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${state.importName?t.myShop:t.example}</p></div>
@@ -409,17 +463,47 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   app.addEventListener("click",event=>{
     const button=event.target.closest("button");
     if (!button || button.type==="submit" && button.form) return;
+    if (button.hasAttribute("data-daily-template")) {
+      rollStockDay();
+      try {
+        downloadDailyStock(items,state.day);
+      } catch {
+        state.dailyMessage=words().importError;
+        render();
+      }
+      return;
+    }
     if (button.hasAttribute("data-showall")) state.showAll=!state.showAll;
     if (button.dataset.lang) {lang=button.dataset.lang;state.message="";}
     if (button.dataset.tab) {state.tab=button.dataset.tab;state.stockMessage="";}
-    if (button.dataset.panel) state.panel=state.panel===button.dataset.panel?"":button.dataset.panel;
+    if (button.dataset.panel) {
+      state.panel=state.panel===button.dataset.panel?"":button.dataset.panel;
+      if (state.panel==="daily") state.dailyMessage="";
+    }
     if (button.dataset.item) {state.item=button.dataset.item;state.tab="stock";state.stockMessage="";}
     render();
     const keep=button.dataset.lang?`[data-lang="${button.dataset.lang}"]`:button.dataset.tab?`[data-tab="${button.dataset.tab}"]`:button.dataset.panel?`[data-panel="${button.dataset.panel}"]`:button.hasAttribute("data-showall")?"[data-showall]":"";
     if (keep) app.querySelector(keep)?.focus();
     if (button.dataset.item) app.querySelector("[data-stock-form] input[name=sold]")?.focus();
   });
-  async function importInventory(file,form) {
+  function updateDailyStock(buffer) {
+    const rows=readDailyStock(buffer,state.day);
+    const byId=new Map(items.map(item=>[(item.sku||item.id).toUpperCase(),item]));
+    const updated=new Map();
+    for (const {id,row,change} of rows) {
+      const item=byId.get(id);
+      const next={...item,...change};
+      if (!item || updated.has(item.id) || !validStock(item,next.sold,next.received,next.damaged??0)) {
+        throw Object.assign(new Error("dailyRow"),{row});
+      }
+      updated.set(item.id,next);
+    }
+    items=items.map(item=>updated.get(item.id)||item);
+    state.stockMessage="";
+    state.dailyMessage=words().dailyDone(fmt(updated.size));
+  }
+
+  async function importInventory(file,form,daily) {
     if (state.pending) return;
     const status = form.querySelector("[data-import-status]");
     const button = form.querySelector("button");
@@ -429,13 +513,22 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     status.textContent = "";
     try {
       if (!file || !/\.xlsx$/i.test(file.name) || file.size > 5*1024*1024) throw new Error("size");
-      const rows = readInventory(await file.arrayBuffer());
+      const buffer = await file.arrayBuffer();
+      rollStockDay();
+      if (daily) {
+        updateDailyStock(buffer);
+        state.panel="";
+        saveInventory();
+        render();
+        return;
+      }
+      const rows = readInventory(buffer);
       const next = new Map(items.filter(item=>state.importName || !sampleIds.has(item.id)).map(item=>[item.id,item]));
       for (const row of rows) {
         const existing = next.get(row.id);
         next.set(row.id,addIndex({...existing,...row,opening:row.stock,
           history:[],lead:existing?.lead??2,incoming:existing?.incoming??0,
-          received:0,sold:null,spoilage:0}));
+          received:0,sold:null,damaged:0,spoilage:0}));
         orderedItems.delete(row.id);
       }
       items = [...next.values()];
@@ -449,12 +542,14 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       render();
     } catch (error) {
       const t=words();
-      const messages={headers:t.importHeaders,size:t.importSize,empty:t.importEmpty};
-      status.textContent = error.message==="row" ? t.importRow(error.row) : messages[error.message] || t.importError;
+      const messages={headers:t.importHeaders,dailyHeaders:t.dailyHeaders,size:t.importSize,empty:t.importEmpty,
+        row:t.importRow,dailyRow:t.dailyRow,dailyDate:t.dailyDate};
+      const message=messages[error.message];
+      status.textContent = typeof message==="function"?message(error.row):message||t.importError;
     } finally {
       state.pending = false;
       button.disabled = false;
-      button.textContent = words().importAction;
+      button.textContent = daily?words().dailyUpload:words().importAction;
     }
   }
 
@@ -462,20 +557,22 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const form=event.target;
     event.preventDefault();
     const data=new FormData(form);
-    if (form.hasAttribute("data-sheet-form")) {
-      void importInventory(data.get("workbook"),form);
+    if (form.hasAttribute("data-sheet-form") || form.hasAttribute("data-daily-form")) {
+      void importInventory(data.get("workbook"),form,form.hasAttribute("data-daily-form"));
       return;
     }
     if (form.hasAttribute("data-stock-form")) {
+      rollStockDay();
       const item=items.find(candidate=>candidate.id===state.item);
       const sold=data.get("sold")===""?null:Number(data.get("sold")), received=Number(data.get("received"));
       const cost=data.get("cost")===""?null:Number(data.get("cost"));
       const price=data.get("price")===""?null:Number(data.get("price"));
-      if (!item || [sold,received,cost,price].some(value=>value!==null && (!Number.isFinite(value) || value<0)) || sold>item.opening+received) {
+      const damaged=Number(data.get("damaged"));
+      if (!item || !validStock(item,sold,received,damaged) || [cost,price].some(value=>value!==null && (!Number.isFinite(value) || value<0))) {
         form.querySelector("[data-stock-message]").textContent=words().stockError;
         return;
       }
-      Object.assign(item,{sold,received,cost,price,expiry:String(data.get("expiry")||""),expectedDelivery:String(data.get("expectedDelivery")||"")});
+      Object.assign(item,{sold,received,damaged,cost,price,expiry:String(data.get("expiry")||""),expectedDelivery:String(data.get("expectedDelivery")||"")});
       state.stockMessage="saved";
     }
     if (form.hasAttribute("data-profit-form")) {
