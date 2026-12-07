@@ -93,6 +93,8 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
 <section id="shop-stock-catalog" aria-labelledby="catalog-title">
   <div data-app class="shell"><header><h1 id="catalog-title">Shop Goods</h1></header></div>
 </section>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script src="inventory-import.js"></script>
 <script>
 (() => {
   const root = document.getElementById("shop-stock-catalog");
@@ -105,10 +107,15 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       search:"Search by name, brand or size", productSort:"By product category", lowSort:"Least sold first", highSort:"Most sold first",
       category:"Product category", all:"All categories", essentials:"Daily goods", spices:"Spices", snacks:"Snacks",
       drinks:"Drinks", household:"Household goods", oils:"Cooking oils", other:"Other products",
-      name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Link spreadsheet",
-      source:"Choose a spreadsheet", sheets:"Google Sheets", excel:"Excel on OneDrive", demoLink:"Connect sample sheet",
-      sampleEdit:"Apply a sample sheet edit", syncAt:"Last synced", syncing:"Syncing…",
-      syncedEdit:(quantity)=>`Sample sheet updated 500 mL milk to ${quantity} on the shelf.`,
+      name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Import spreadsheet",
+      importFile:"Excel workbook (.xlsx)", importAction:"Import workbook", importing:"Importing…",
+      importHelp:"The first import replaces the sample catalog. Re-importing updates matching Product IDs from the workbook and resets their daily stock entries.",
+      importDone:(count)=>`${count} products imported.`, importError:"Could not read this Excel workbook.",
+      importHeaders:"The workbook needs Product ID, Product, Pack size and Stock units columns.",
+      importRow:(row)=>`Check the product ID, stock, prices and expiry date on row ${row}.`,
+      importSize:"Choose an .xlsx workbook under 5 MB with no more than 5,000 products.", importEmpty:"No products found.",
+      storageError:"Browser storage is unavailable or full. These changes will reset on reload.",
+      myShop:"Imported inventory", batch:"Batch ID", salesNeeded:"Record today’s sales to estimate demand.",
       count:(total)=>`${total} products`, none:"No products match this search.", save:"Save", opening:"Opening stock",
       choose:"Search, then select the product to update.",
       sold:"Units sold today", received:"Units received today", expiry:"Expiry date (optional)", remains:"Left on shelf",
@@ -129,10 +136,15 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       search:"नाम, ब्रांड या साइज़ से खोजें", productSort:"सामान की श्रेणी के हिसाब से", lowSort:"कम बिकने वाला सामान पहले", highSort:"ज़्यादा बिकने वाला सामान पहले",
       category:"सामान की श्रेणी", all:"सभी श्रेणियाँ", essentials:"रोज़मर्रा का सामान", spices:"मसाले", snacks:"नाश्ता",
       drinks:"पेय", household:"घरेलू सामान", oils:"खाने का तेल", other:"अन्य सामान",
-      name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"स्प्रेडशीट जोड़ें",
-      source:"स्प्रेडशीट चुनें", sheets:"Google Sheets", excel:"Excel on OneDrive", demoLink:"नमूना शीट जोड़ें",
-      sampleEdit:"नमूना शीट में बदलाव करें", syncAt:"आख़िरी सिंक", syncing:"सिंक हो रहा है…",
-      syncedEdit:(quantity)=>`नमूना शीट से 500 mL दूध का स्टॉक ${quantity} हो गया।`,
+      name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"स्प्रेडशीट आयात करें",
+      importFile:"Excel फ़ाइल (.xlsx)", importAction:"फ़ाइल आयात करें", importing:"आयात हो रहा है…",
+      importHelp:"पहला आयात नमूना सूची बदलता है। दोबारा आयात करने पर समान उत्पाद आईडी अपडेट होंगी और उनकी आज की स्टॉक एंट्री रीसेट होंगी।",
+      importDone:(count)=>`${count} उत्पाद आयात किए गए।`, importError:"Excel फ़ाइल नहीं पढ़ी जा सकी।",
+      importHeaders:"फ़ाइल में Product ID, Product, Pack size और Stock units कॉलम होने चाहिए।",
+      importRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, स्टॉक, दाम और तारीख जाँचें।`,
+      importSize:"5 MB से छोटी .xlsx फ़ाइल चुनें, जिसमें अधिकतम 5,000 उत्पाद हों।", importEmpty:"कोई उत्पाद नहीं मिला।",
+      storageError:"ब्राउज़र में जगह नहीं है या स्टोरेज उपलब्ध नहीं है। रीफ़्रेश करने पर बदलाव मिट जाएँगे।",
+      myShop:"आयातित स्टॉक", batch:"बैच आईडी", salesNeeded:"माँग का अनुमान लगाने के लिए आज की बिक्री दर्ज करें।",
       count:(total)=>`${total} सामान`, none:"इस खोज से कोई सामान नहीं मिला।", save:"सेव करें", opening:"शुरुआती स्टॉक",
       choose:"सामान खोजें, फिर स्टॉक अपडेट करने के लिए उसे चुनें।",
       sold:"आज बिकी मात्रा", received:"आज मिली मात्रा", expiry:"एक्सपायरी तारीख (ज़रूरी नहीं)", remains:"दुकान में बचा",
@@ -171,7 +183,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   const esc = (value) => String(value).replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
   const normalize = (value) => value.toLowerCase().normalize("NFKC").replace(/(\d)\s*(ml|kg|g|l)\b/g,"$1 $2").replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
   const addIndex = (item) => ({...item,match:normalize(`${item.name} ${item.brand} ${item.size} ${item.id}`),nameKey:normalize(item.name)});
-  const items = groups.flatMap(([brand,sizes,names,base,lead],group) => names.split("|").flatMap((name,product) => sizes.split("|").map((size,variant) => {
+  let items = groups.flatMap(([brand,sizes,names,base,lead],group) => names.split("|").flatMap((name,product) => sizes.split("|").map((size,variant) => {
     const cost = base * (variant + 1) + pick(12);
     const history = Array.from({length:60},()=>pick(name === "Brown rice" ? 2 : 11));
     const opening = 12 + pick(80);
@@ -188,12 +200,36 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     now.setDate(now.getDate()+offset);
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
   };
-  const milk200 = seed("Milk","200 mL",{opening:12,cost:9,price:12,history:Array(60).fill(6)});
-  const milk500 = seed("Milk","500 mL",{opening:36,cost:25,price:30,history:Array(60).fill(8),incoming:12,received:8,sold:6});
+  seed("Milk","200 mL",{opening:12,cost:9,price:12,history:Array(60).fill(6)});
+  seed("Milk","500 mL",{opening:36,cost:25,price:30,history:Array(60).fill(8),incoming:12,received:8,sold:6});
   seed("Brown rice","1 kg",{opening:25,cost:73,price:85,history:Array.from({length:60},(_,i)=>i%10===2||i%10===5||i%10===8?1:0),expiry:isoDay(7),spoilage:2});
   const tabs = ["goods","stock","profit","advice"];
+  const sampleIds = new Set(items.map(item=>item.id));
+  const storageKey = "shop-goods.inventory.v1";
+  const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,otherCosts:0,importName:"",message:"",panel:"",pending:false,stockMessage:"",showAll:false,storageError:false};
   const orderedItems = new Set();
-  const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,otherCosts:0,source:"",synced:0,message:"",panel:"",pending:false,sampleEdits:0,stockMessage:"",showAll:false};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved?.items)) {
+      items=saved.items.map(addIndex);
+      state.importName=saved.importName || "";
+      state.otherCosts=saved.otherCosts || 0;
+      saved.orderedItems?.forEach(id=>orderedItems.add(id));
+    }
+  } catch (error) {
+    console.warn("Shop Goods could not load saved inventory",error);
+  }
+  function saveInventory() {
+    try {
+      localStorage.setItem(storageKey,JSON.stringify({items,importName:state.importName,
+        otherCosts:state.otherCosts,orderedItems:[...orderedItems]}));
+      state.storageError=false;
+    } catch {
+      state.storageError=true;
+    }
+  }
+  const allCategories = () => [...new Set([...categories,...items.map(item=>item.category)])];
+  const categoryLabel = (t,id) => Object.hasOwn(t,id)?t[id]:id;
   const available = (item) => Math.max(0,item.opening+item.received-item.sold);
   const incoming = (item) => Math.max(0,item.incoming-item.received);
   const daysFromToday = (date) => (Date.parse(date)-Date.parse(isoDay(0)))/86400000;
@@ -212,10 +248,11 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const catalog = state.tab==="goods";
     const salesOrder = !catalog ? 0 : state.sort==="low" ? 1 : state.sort==="high" ? -1 : 0;
     const rank = (item) => Number(tokens.length>0 && item.nameKey===tokens[0]);
+    const categoryOrder = allCategories();
     return items.filter(item=>(!catalog || state.category==="all" || item.category===state.category) &&
       tokens.every(token=>item.match.includes(token))).sort((a,b)=>(
       salesOrder*(unitsSold(a)-unitsSold(b)) || rank(b)-rank(a) ||
-      (catalog&&!salesOrder?categories.indexOf(a.category)-categories.indexOf(b.category):0) || compare.compare(a.id,b.id)
+      (catalog&&!salesOrder?categoryOrder.indexOf(a.category)-categoryOrder.indexOf(b.category):0) || compare.compare(a.id,b.id)
     ));
   }
 
@@ -223,7 +260,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const t=words();
     const catalog=state.tab==="goods";
     return `<div class="search ${catalog?"":"single"}"><input type="search" data-search aria-label="${t.search}" placeholder="${t.search}" value="${esc(state.queries[state.tab])}">
-      ${catalog?`<select data-category aria-label="${t.category}">${["all",...categories].map(id=>`<option value="${id}" ${state.category===id?"selected":""}>${t[id]}</option>`).join("")}</select>
+      ${catalog?`<select data-category aria-label="${t.category}">${["all",...allCategories()].map(id=>`<option value="${esc(id)}" ${state.category===id?"selected":""}>${esc(categoryLabel(t,id))}</option>`).join("")}</select>
       <select data-sort aria-label="${t.productSort}">${[["category",t.productSort],["low",t.lowSort],["high",t.highSort]].map(([id,label])=>`<option value="${id}" ${state.sort===id?"selected":""}>${label}</option>`).join("")}</select>`:""}</div>`;
   }
 
@@ -249,11 +286,13 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
 
   function goods() {
     const t=words();
-    const stamp=state.synced ? new Intl.DateTimeFormat(locale(),{hour:"numeric",minute:"2-digit",second:"2-digit",timeZone:"Asia/Kolkata"}).format(state.synced) : "";
-    const sheet=state.panel==="sheet" ? `<form class="panel" data-sheet-form><h3>${t.source}</h3><div class="form-grid"><label>${t.source}<select name="provider"><option value="excel" ${state.source==="excel"?"selected":""}>${t.excel}</option><option value="sheets" ${state.source==="sheets"?"selected":""}>${t.sheets}</option></select></label></div><button class="primary">${t.demoLink}</button></form>` : "";
+    const sheet=state.panel==="sheet" ? `<form class="panel" data-sheet-form><p class="muted">${t.importHelp}</p>
+      <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
+      <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.importAction}</button>
+      <p class="message" data-import-status role="status"></p></form>` : "";
     const product=state.panel==="new" ? `<form class="panel" data-new-form><div class="form-grid">
       <label>${t.name}<input name="name" maxlength="70" required></label><label>${t.brand}<input name="brand" maxlength="50"></label>
-      <label>${t.size}<input name="size" maxlength="30" required></label><label>${t.category}<select name="category">${categories.map(id=>`<option value="${id}">${t[id]}</option>`).join("")}</select></label>
+      <label>${t.size}<input name="size" maxlength="30" required></label><label>${t.category}<select name="category">${allCategories().map(id=>`<option value="${esc(id)}">${esc(categoryLabel(t,id))}</option>`).join("")}</select></label>
       <label>${t.opening}<input name="opening" type="number" min="0" step="any" value="0" required></label>
       <label>${t.lead}<input name="lead" type="number" min="0" step="1" value="2" required></label>
       <label>${t.expiry}<input name="expiry" type="date"></label>
@@ -262,7 +301,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       </div><button class="primary">${t.save}</button></form>` : "";
     return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new">${t.newItem}</button><button data-panel="sheet">${t.link}</button></div></div>
       ${sheet}${product}
-      ${state.source ? `<div class="panel row"><div><strong>${t[state.source]}</strong><p class="muted" role="status">${state.pending?t.syncing:`${t.syncAt} · ${stamp}`}</p></div><button data-sample ${state.pending?"disabled":""}>${t.sampleEdit}</button></div>` : ""}
+      ${state.importName?`<p class="muted">${esc(state.importName)}</p>`:""}
       ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}${searchBar()}<div data-catalog></div>`;
   }
 
@@ -270,8 +309,11 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const t=words();
     const item=items.find(product=>product.id===state.item);
     const edit=item?`<form class="panel" data-stock-form><h3>${esc(productLabel(item))}</h3>
-      <div class="form-grid"><label>${t.sold}<input name="sold" type="number" min="0" step="any" value="${item.sold}" required></label>
+      ${item.batchId?`<p class="muted">${t.batch}: ${esc(item.batchId)}</p>`:""}
+      <div class="form-grid"><label>${t.sold}<input name="sold" type="number" min="0" step="any" value="${item.sold??""}"></label>
       <label>${t.received}<input name="received" type="number" min="0" step="any" value="${item.received}" required></label>
+      <label>${t.cost} (₹)<input name="cost" type="number" min="0" step="0.01" value="${item.cost??""}"></label>
+      <label>${t.price} (₹)<input name="price" type="number" min="0" step="0.01" value="${item.price??""}"></label>
       <label>${t.expiry}<input name="expiry" type="date" value="${esc(item.expiry)}"></label>
       ${item.incoming>0?`<label>${t.expectedDelivery}<input name="expectedDelivery" type="date" value="${esc(item.expectedDelivery||"")}"></label>`:""}</div>
       <div class="metrics"><div class="metric"><span>${t.remains}</span><strong class="result">${fmt(available(item))}</strong></div>
@@ -284,7 +326,8 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const t=words();
     const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+spoilageCost(item)],[0,0]);
     const hasMissing=items.some(item=>unitsSold(item)>0&&!knownPrices(item));
-    const examples=[milk500,items.find(item=>item.name==="Brown rice"&&item.size==="1 kg"),milk200];
+    const examples=state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
+      ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
     return `<h2>${t.profit}</h2><p class="muted">${t.period}</p><div class="metrics">
       ${[[t.gross,totals[0]],[t.spoilage,totals[1]],[t.result,totals[0]-totals[1]-state.otherCosts]].map(([label,value],index)=>`<div class="metric ${index===1?"warm":""}"><span>${label}</span><strong>${currency(value)}</strong></div>`).join("")}
       </div><p class="muted">${t.profitNote}</p>${hasMissing?`<p class="message">${t.missingPrices}</p>`:""}
@@ -296,7 +339,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   function recommendation(item) {
     const t=words();
     const recent=countSales(item,15);
-    const daily=recent>=15?recent/15:countSales(item,60)/60;
+    const daily=item.sku?item.sold:recent>=15?recent/15:countSales(item,60)/60;
     const onShelf=available(item);
     const expiryDays=item.expiry?daysFromToday(item.expiry):Infinity;
     const days=Math.max(0,expiryDays);
@@ -304,6 +347,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     if (onShelf>0 && expiryDays<0) {
       return {type:"hold",detail:t.expired(fmt(onShelf)),priority:1,days:0};
     }
+    if (daily===null) return {type:"hold",detail:t.salesNeeded,priority:1,days};
     if (risk>0 || daily===0 || grossSales(item)<spoilageCost(item)) {
       return {type:"hold",detail:risk?t.risk(fmt(risk)):t.weak,priority:1,days};
     }
@@ -336,10 +380,10 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   function render() {
     const t=words();
     root.lang=lang;
-    app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${t.example}</p></div>
+    app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${state.importName?t.myShop:t.example}</p></div>
       <div class="actions"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
       <nav aria-label="Shop Goods">${tabs.map(tab=>`<button data-tab="${tab}" aria-pressed="${state.tab===tab}">${t[tab]}</button>`).join("")}</nav></header>
-      <main>${({goods,stock,profit,advice})[state.tab]()}</main>`;
+      <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>`;
     renderTable();
   }
 
@@ -354,6 +398,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       if (event.target.checked) orderedItems.add(orderItem);
       else orderedItems.delete(orderItem);
       event.target.closest("li").classList.toggle("is-ordered",event.target.checked);
+      saveInventory();
       return;
     }
     if (event.target.matches("[data-sort]")) state.sort=event.target.value;
@@ -369,41 +414,68 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     if (button.dataset.tab) {state.tab=button.dataset.tab;state.stockMessage="";}
     if (button.dataset.panel) state.panel=state.panel===button.dataset.panel?"":button.dataset.panel;
     if (button.dataset.item) {state.item=button.dataset.item;state.tab="stock";state.stockMessage="";}
-    if (button.hasAttribute("data-sample") && !state.pending) {
-      state.pending=true;
-      state.message="";
-      setTimeout(()=>{
-        state.sampleEdits+=1;
-        milk500.opening=36+state.sampleEdits*5;
-        state.synced=Date.now();
-        state.pending=false;
-        state.message=words().syncedEdit(fmt(available(milk500)));
-        if (state.tab==="goods" || state.tab==="advice") render();
-      },700);
-    }
     render();
     const keep=button.dataset.lang?`[data-lang="${button.dataset.lang}"]`:button.dataset.tab?`[data-tab="${button.dataset.tab}"]`:button.dataset.panel?`[data-panel="${button.dataset.panel}"]`:button.hasAttribute("data-showall")?"[data-showall]":"";
     if (keep) app.querySelector(keep)?.focus();
     if (button.dataset.item) app.querySelector("[data-stock-form] input[name=sold]")?.focus();
   });
+  async function importInventory(file,form) {
+    if (state.pending) return;
+    const status = form.querySelector("[data-import-status]");
+    const button = form.querySelector("button");
+    state.pending = true;
+    button.disabled = true;
+    button.textContent = words().importing;
+    status.textContent = "";
+    try {
+      if (!file || !/\.xlsx$/i.test(file.name) || file.size > 5*1024*1024) throw new Error("size");
+      const rows = readInventory(await file.arrayBuffer());
+      const next = new Map(items.filter(item=>state.importName || !sampleIds.has(item.id)).map(item=>[item.id,item]));
+      for (const row of rows) {
+        const existing = next.get(row.id);
+        next.set(row.id,addIndex({...existing,...row,opening:row.stock,
+          history:[],lead:existing?.lead??2,incoming:existing?.incoming??0,
+          received:0,sold:null,spoilage:0}));
+        orderedItems.delete(row.id);
+      }
+      items = [...next.values()];
+      state.importName = file.name;
+      state.queries = {goods:"",stock:""};
+      state.category = "all";
+      state.item = null;
+      state.panel = "";
+      state.message = words().importDone(fmt(rows.length));
+      saveInventory();
+      render();
+    } catch (error) {
+      const t=words();
+      const messages={headers:t.importHeaders,size:t.importSize,empty:t.importEmpty};
+      status.textContent = error.message==="row" ? t.importRow(error.row) : messages[error.message] || t.importError;
+    } finally {
+      state.pending = false;
+      button.disabled = false;
+      button.textContent = words().importAction;
+    }
+  }
+
   app.addEventListener("submit",event=>{
     const form=event.target;
     event.preventDefault();
     const data=new FormData(form);
     if (form.hasAttribute("data-sheet-form")) {
-      state.source=data.get("provider")==="excel"?"excel":"sheets";
-      state.synced=Date.now();
-      state.panel="";
-      state.message="";
+      void importInventory(data.get("workbook"),form);
+      return;
     }
     if (form.hasAttribute("data-stock-form")) {
       const item=items.find(candidate=>candidate.id===state.item);
-      const sold=Number(data.get("sold")), received=Number(data.get("received"));
-      if (!item || !Number.isFinite(sold) || !Number.isFinite(received) || sold<0 || received<0 || sold>item.opening+received) {
+      const sold=data.get("sold")===""?null:Number(data.get("sold")), received=Number(data.get("received"));
+      const cost=data.get("cost")===""?null:Number(data.get("cost"));
+      const price=data.get("price")===""?null:Number(data.get("price"));
+      if (!item || [sold,received,cost,price].some(value=>value!==null && (!Number.isFinite(value) || value<0)) || sold>item.opening+received) {
         form.querySelector("[data-stock-message]").textContent=words().stockError;
         return;
       }
-      Object.assign(item,{sold,received,expiry:String(data.get("expiry")||""),expectedDelivery:String(data.get("expectedDelivery")||"")});
+      Object.assign(item,{sold,received,cost,price,expiry:String(data.get("expiry")||""),expectedDelivery:String(data.get("expectedDelivery")||"")});
       state.stockMessage="saved";
     }
     if (form.hasAttribute("data-profit-form")) {
@@ -416,13 +488,15 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       if (!name || !size) return;
       const readPrice=(key)=>data.get(key)===null || data.get(key)==="" ? null : Number(data.get(key));
       const category=String(data.get("category")||"other"), lead=Number(data.get("lead"));
-      items.push(addIndex({id:`P${items.length+1}`,name,size,brand:String(data.get("brand")||"").trim(),
+      const id = `manual-${crypto.randomUUID()}`;
+      items.push(addIndex({id,name,size,brand:String(data.get("brand")||"").trim(),
         category,opening:Number(data.get("opening")),cost:readPrice("cost"),price:readPrice("price"),
         history:Array(60).fill(0),lead:Number.isFinite(lead)&&lead>=0?lead:2,incoming:0,received:0,sold:0,expiry:String(data.get("expiry")||""),spoilage:0}));
       state.panel="";
       state.queries.goods=name;
       state.category="all";
     }
+    saveInventory();
     render();
   });
   render();
