@@ -32,7 +32,7 @@ Recommendations are advisory. They leave inventory prices and purchase orders un
 
 The first-visit guide points to five controls, one at a time. Choose **Next** to continue, **Skip** to close it, or **Done** on the last tip. The browser remembers that the guide was shown. Existing saved shops can continue directly to their inventory.
 
-Choose **Light** or **Dark** in the header. The site follows the device’s theme until you make a choice, then remembers your choice in the current browser.
+Choose the sun or moon beside **Your shop** to switch between light and dark. The site follows the device’s theme until you make a choice, then remembers your choice in the current browser.
 
 ## Try the demo
 
