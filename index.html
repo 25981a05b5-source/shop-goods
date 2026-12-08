@@ -55,7 +55,6 @@
     #shop-stock-catalog .guide-tip .actions {justify-content:flex-end;margin-top:9px}
     #shop-stock-catalog .guide-tip button {min-height:34px;padding:5px 10px;font-size:13px}
     #shop-stock-catalog .guide-dot {width:12px;height:12px;border:2px solid var(--surface);border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%)}
-    #shop-stock-catalog .import-demo {border-top:1px solid var(--border);padding-top:12px;margin-top:10px;justify-content:flex-start}
     #shop-stock-catalog .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-block:10px}
     #shop-stock-catalog label {display:grid;gap:4px;align-content:start;font-weight:600}
     #shop-stock-catalog .table {background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-block:7px 10px}
@@ -117,12 +116,10 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       lead:"Supplier lead time (days)", expired:(count)=>`Remove ${count} expired units from sale.`,
       expiresToday:"Expires today. Keep it out of the discount list.",
       goods:"Stock", stock:"Daily Sales", profit:"Earnings", advice:"Recommendations", myShop:"Your shop",
-      demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Add demo data", returnShop:"Back to my shop",
-      demoImportNote:"Explore 240 sample products and six months of sales in a separate demo.",
       appearance:"Appearance", light:"Light", dark:"Dark", guide:"First-visit guide",
       guideSkip:"Skip", guideNext:"Next", guideDone:"Done",
       guideAdd:"Add an item to your inventory. Start with the product name, pack size, and current stock.",
-      guideImport:"Upload an Excel workbook to add or update products. Open Import spreadsheet to try demo data.",
+      guideImport:"Upload an Excel workbook to add or update products.",
       guideStock:"Upload today’s sales, receipts, and damaged units. You can also update products one at a time.",
       guideProfit:"See profit, spoilage losses, and expenses here after recording sales.",
       guideAdvice:"See what to buy, discount before expiry, or skip buying, with a reason for each.",
@@ -135,7 +132,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Import spreadsheet",
       importFile:"Excel workbook (.xlsx)", importAction:"Import workbook", importing:"Importing…",
       importHelp:"Matching Product IDs get the workbook’s shelf count and keep their daily entries and sales history.",
-      demoImportHelp:"The first demo import replaces the built-in sample products.",
       importDone:(count)=>`${count} product${count==="1"?"":"s"} imported.`, importError:"Could not read this Excel workbook.",
       importHeaders:"The workbook needs Product ID, Product, Pack size and Stock units columns.",
       importRow:(row)=>`Check the product ID, stock, prices and expiry date on row ${row}.`,
@@ -173,12 +169,10 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       lead:"सप्लायर से माल आने के दिन", expired:(count)=>`एक्सपायर हो चुकी ${count} इकाइयाँ बिक्री से हटाएँ।`,
       expiresToday:"आज एक्सपायर होगा। इसे छूट पर न बेचें।",
       goods:"स्टॉक", stock:"दैनिक बिक्री", profit:"कमाई", advice:"स्टॉक की सलाह", myShop:"आपकी दुकान",
-      demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा जोड़ें", returnShop:"मेरी दुकान पर लौटें",
-      demoImportNote:"अलग डेमो में 240 नमूना उत्पाद और छह महीने की बिक्री देखें।",
       appearance:"रंग थीम", light:"हल्की", dark:"गहरी", guide:"पहली बार के लिए मार्गदर्शन",
       guideSkip:"छोड़ें", guideNext:"आगे", guideDone:"हो गया",
       guideAdd:"अपनी स्टॉक सूची में सामान जोड़ें। नाम, पैक का साइज़ और मौजूदा स्टॉक दर्ज करें।",
-      guideImport:"उत्पाद जोड़ने या अपडेट करने के लिए Excel फ़ाइल अपलोड करें। डेमो डेटा के लिए स्प्रेडशीट आयात करें खोलें।",
+      guideImport:"उत्पाद जोड़ने या अपडेट करने के लिए Excel फ़ाइल अपलोड करें।",
       guideStock:"आज की बिक्री, प्राप्त माल और खराब इकाइयों की Excel फ़ाइल अपलोड करें। आप एक-एक उत्पाद भी अपडेट कर सकते हैं।",
       guideProfit:"बिक्री दर्ज करने के बाद यहाँ मुनाफ़ा, खराब माल का नुकसान और खर्च देखें।",
       guideAdvice:"कारण के साथ देखें कि क्या खरीदें, एक्सपायरी से पहले छूट पर बेचें या न खरीदें।",
@@ -191,7 +185,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"स्प्रेडशीट आयात करें",
       importFile:"Excel फ़ाइल (.xlsx)", importAction:"फ़ाइल आयात करें", importing:"आयात हो रहा है…",
       importHelp:"समान उत्पाद आईडी का बचा स्टॉक फ़ाइल से अपडेट होगा। दैनिक एंट्री और पुरानी बिक्री बनी रहेंगी।",
-      demoImportHelp:"डेमो में पहला आयात साथ आए नमूना उत्पादों को बदल देगा।",
       importDone:(count)=>`${count} उत्पाद आयात किए गए।`, importError:"Excel फ़ाइल नहीं पढ़ी जा सकी।",
       importHeaders:"फ़ाइल में Product ID, Product, Pack size और Stock units कॉलम होने चाहिए।",
       importRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, स्टॉक, दाम और तारीख जाँचें।`,
@@ -226,17 +219,18 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       weakDemand:"हाल की बिक्री के हिसाब से मौजूदा स्टॉक ज़्यादा है।"
     }
   };
-  const groups = [
-    ["Sahyadri","100 mL|200 mL|500 mL|1 L","Milk|Buttermilk|Lassi|Flavoured milk|Fresh cream|Drinking yogurt",9,2],
-    ["Daily Grain","500 g|1 kg|2 kg|5 kg","White rice|Brown rice|Basmati rice|Poha|Wheat flour|Semolina",65,3],
-    ["Deccan Pantry","200 g|500 g|1 kg|2 kg","Toor dal|Moong dal|Masoor dal|Chana dal|Chickpeas|Kidney beans",48,4],
-    ["Kitchen Fields","200 g|500 g|1 kg|2 kg","Sugar|Iodised salt|Gram flour|Rolled oats|Ragi flour|Rice flour",32,4],
-    ["Spice Shelf","25 g|50 g|100 g|200 g","Turmeric|Red chilli powder|Cumin|Coriander powder|Garam masala|Black pepper",16,5],
-    ["Snack Lane","35 g|70 g|140 g|280 g","Salted chips|Banana chips|Roasted peanuts|Chivda|Namkeen|Masala makhana",17,3],
-    ["Morning Table","50 g|100 g|200 g|400 g","Glucose biscuits|Marie biscuits|Cream biscuits|Crackers|Rusk|Butter cookies",14,3],
-    ["Orchard Stand","200 mL|300 mL|500 mL|1 L","Orange juice|Apple juice|Mango drink|Lime soda|Coconut water|Cola",26,3],
-    ["Home Essential","250 mL|500 mL|1 L|2 L","Dishwash liquid|Floor cleaner|Glass cleaner|Laundry liquid|Handwash|Fabric conditioner",48,5],
-    ["Fresh Press","200 mL|500 mL|1 L|2 L","Sunflower oil|Groundnut oil|Mustard oil|Rice bran oil|Coconut oil|Soybean oil",56,5]
+  // Keep only identities needed to recognize built-in rows in pre-v2 saves.
+  const legacyCatalog = [
+    ["Sahyadri","100 mL|200 mL|500 mL|1 L","Milk|Buttermilk|Lassi|Flavoured milk|Fresh cream|Drinking yogurt"],
+    ["Daily Grain","500 g|1 kg|2 kg|5 kg","White rice|Brown rice|Basmati rice|Poha|Wheat flour|Semolina"],
+    ["Deccan Pantry","200 g|500 g|1 kg|2 kg","Toor dal|Moong dal|Masoor dal|Chana dal|Chickpeas|Kidney beans"],
+    ["Kitchen Fields","200 g|500 g|1 kg|2 kg","Sugar|Iodised salt|Gram flour|Rolled oats|Ragi flour|Rice flour"],
+    ["Spice Shelf","25 g|50 g|100 g|200 g","Turmeric|Red chilli powder|Cumin|Coriander powder|Garam masala|Black pepper"],
+    ["Snack Lane","35 g|70 g|140 g|280 g","Salted chips|Banana chips|Roasted peanuts|Chivda|Namkeen|Masala makhana"],
+    ["Morning Table","50 g|100 g|200 g|400 g","Glucose biscuits|Marie biscuits|Cream biscuits|Crackers|Rusk|Butter cookies"],
+    ["Orchard Stand","200 mL|300 mL|500 mL|1 L","Orange juice|Apple juice|Mango drink|Lime soda|Coconut water|Cola"],
+    ["Home Essential","250 mL|500 mL|1 L|2 L","Dishwash liquid|Floor cleaner|Glass cleaner|Laundry liquid|Handwash|Fabric conditioner"],
+    ["Fresh Press","200 mL|500 mL|1 L|2 L","Sunflower oil|Groundnut oil|Mustard oil|Rice bran oil|Coconut oil|Soybean oil"]
   ];
   const groupCategories=["essentials","essentials","essentials","essentials","spices","snacks","snacks","drinks","household","oils"];
   const categories=[...new Set([...groupCategories,"other"])];
@@ -256,27 +250,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
 
   const salesHistoryDays=184;
 
-  function createDemoItems() {
-    let randomState = 46729;
-    const pick = (max) => { randomState = (Math.imul(1664525,randomState) + 1013904223) >>> 0; return randomState % max; };
-    const samples = groups.flatMap(([brand,sizes,names,base,lead],group) => names.split("|").flatMap((name,product) => sizes.split("|").map((size,variant) => {
-      const cost = base * (variant + 1) + pick(12);
-      const history = Array.from({length:60},()=>pick(name === "Brown rice" ? 2 : 11));
-      const opening = 12 + pick(80);
-      return {id:`P${String(group*24+product*4+variant+1).padStart(3,"0")}`,name,brand,size,opening,cost,category:groupCategories[group],
-        price:cost+4+pick(20),history,lead,incoming:0,received:0,sold:0,expiry:"",spoilage:0,sample:true};
-    })));
-    const seed = (name,size,fields) => Object.assign(samples.find(item=>item.name===name && item.size===size),fields);
-    seed("Milk","200 mL",{opening:12,cost:9,price:12,history:Array(60).fill(6)});
-    seed("Milk","500 mL",{opening:36,cost:25,price:30,history:Array(60).fill(8),incoming:12,received:8,sold:6});
-    seed("Brown rice","1 kg",{opening:25,cost:73,price:85,history:Array.from({length:60},(_,i)=>i%10===2||i%10===5||i%10===8?1:0),expiry:isoDay(7),spoilage:2});
-    return samples;
-  }
-
   const tabs = ["goods","stock","profit","advice"];
-  const storageKey = mode => `shop-goods.inventory.v2.${mode}`;
-  const sessions = new Map();
-  let mode, items, state, orderedItems;
+  const shopStorageKey = "shop-goods.inventory.v2.shop";
 
   function readInventoryState(key) {
     try {
@@ -288,63 +263,40 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     }
   }
 
-  function splitLegacyInventory() {
-    // Keep the original key as a recovery copy. Workbooks use import IDs and SKUs.
+  function readLegacyShop() {
+    // The original browser save remains available as a recovery copy.
     const legacy = readInventoryState("shop-goods.inventory.v1");
-    if (!legacy) return {};
-    const builtIns = new Map(createDemoItems().map(item=>[item.id,item]));
-    const samples = [], shopItems = [];
-    for (const item of legacy.items) {
+    if (!legacy) return null;
+    const builtIns = new Map(legacyCatalog.flatMap(([brand,sizes,names],group) =>
+      names.split("|").flatMap((name,product) => sizes.split("|").map((size,variant) => [
+        `P${String(group*24+product*4+variant+1).padStart(3,"0")}`,
+        {name,brand,size,category:groupCategories[group]}
+      ]))
+    ));
+    const sampleIds = new Set();
+    const shopItems = legacy.items.filter(item=>{
       const sample = builtIns.get(item.id);
-      if (sample && !item.sku && item.name===sample.name && item.brand===sample.brand &&
-          item.size===sample.size && item.category===sample.category) {
-        samples.push({...item,sample:true});
-      } else {
-        shopItems.push(item);
-      }
-    }
-    const sampleIds = new Set(samples.map(item=>item.id));
+      if (!sample || item.sku || item.name!==sample.name || item.brand!==sample.brand ||
+          item.size!==sample.size || item.category!==sample.category) return true;
+      sampleIds.add(item.id);
+      return false;
+    });
     const orders = Array.isArray(legacy.orderedItems) ? legacy.orderedItems : [];
-    // Mixed inventories have one old expense total. Keep it with the real records.
-    const demoOnly = samples.length>0 && shopItems.length===0 && !legacy.importName;
-    return {
-      shop:{...legacy,items:shopItems,orderedItems:orders.filter(id=>!sampleIds.has(id)),
-        otherCosts:demoOnly?0:legacy.otherCosts},
-      demo:samples.length ? {items:samples,orderedItems:orders.filter(id=>sampleIds.has(id)),
-        day:legacy.day,otherCosts:demoOnly?legacy.otherCosts:0} : null
-    };
+    const hadOnlySamples = sampleIds.size>0 && shopItems.length===0 && !legacy.importName;
+    return {...legacy,items:shopItems,orderedItems:orders.filter(id=>!sampleIds.has(id)),
+      otherCosts:hadOnlySamples?0:legacy.otherCosts};
   }
 
-  let legacyInventories;
-  function loadSession(nextMode) {
-    const saved = readInventoryState(storageKey(nextMode)) ?? (legacyInventories??=splitLegacyInventory())[nextMode];
-    return {
-      items:(saved?.items ?? (nextMode==="demo"?createDemoItems():[])).map(addIndex),
-      orderedItems:new Set(saved?.orderedItems ?? []),
-      state:{tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,
-        otherCosts:saved?.otherCosts??0,importName:saved?.importName??"",message:"",dailyMessage:"",panel:"",
-        pending:false,stockMessage:"",storageError:false,newDemo:nextMode==="demo"&&!saved,day:saved?.day||isoDay(0)}
-    };
-  }
-
-  function switchInventory(nextMode) {
-    if (mode===nextMode || state?.pending) return false;
-    if (mode) sessions.set(mode,{items,state,orderedItems});
-    ({items,state,orderedItems}=sessions.get(nextMode)??loadSession(nextMode));
-    mode=nextMode;
-    if (mode==="demo") {
-      rollStockDay();
-      if (fillDemoHistory(state.newDemo)) saveInventory();
-      state.newDemo=false;
-    }
-    return true;
-  }
-
-  switchInventory("shop");
+  const savedShop = readInventoryState(shopStorageKey) ?? readLegacyShop();
+  let items = (savedShop?.items ?? []).map(addIndex);
+  const orderedItems = new Set(savedShop?.orderedItems ?? []);
+  const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,
+    otherCosts:savedShop?.otherCosts??0,importName:savedShop?.importName??"",message:"",dailyMessage:"",panel:"",
+    pending:false,stockMessage:"",storageError:false,day:savedShop?.day||isoDay(0)};
 
   function saveInventory() {
     try {
-      localStorage.setItem(storageKey(mode),JSON.stringify({items,importName:state.importName,day:state.day,
+      localStorage.setItem(shopStorageKey,JSON.stringify({items,importName:state.importName,day:state.day,
         otherCosts:state.otherCosts,orderedItems:[...orderedItems]}));
       state.storageError=false;
     } catch {
@@ -391,38 +343,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     Object.assign(item,{cost,price});
   }
 
-  function fillDemoHistory(isNewSample=false) {
-    const pastDays=Array.from({length:salesHistoryDays},(_,index)=>isoDay(-index-1));
-    let changed=false;
-    for (const item of items) {
-      if (!item.sample || item.history.length===salesHistoryDays && item.history.every(Number.isFinite)) continue;
-      const margins=[...historicalMargins(item)];
-      const damage=[...(item.damageHistory??[])];
-      const damageDates=new Set(damage.map(entry=>entry.day));
-      const sampleNumber=Number(item.id.slice(1));
-      item.history=Array.from(pastDays,(day,index)=>{
-        const units=item.history[index];
-        if (Number.isFinite(units)) {
-          if (isNewSample) margins[index]=saleMargin(item,units);
-          return units;
-        }
-        const pattern=sampleNumber*37+Math.floor(Date.parse(day)/86400000);
-        const sampleUnits=item.name==="Brown rice"?Number(pattern%5===0):pattern%11;
-        margins[index]=saleMargin(item,sampleUnits);
-        if (pattern%37===0 && !damageDates.has(day)) {
-          const unitsDamaged=1+pattern%3;
-          damage.push({day,units:unitsDamaged,loss:lossAtCost(item,unitsDamaged)});
-        }
-        return sampleUnits;
-      });
-      item.marginHistory=margins;
-      item.damageHistory=damage.sort((a,b)=>b.day.localeCompare(a.day));
-      if (isNewSample) item.reportMarginDays=salesHistoryDays;
-      changed=true;
-    }
-    return changed;
-  }
-
   function rollStockDay() {
     const elapsed=-daysFromToday(state.day);
     if (!(elapsed>0)) return;
@@ -451,7 +371,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     }
     state.day=isoDay(0);
     state.dailyMessage="";
-    if (mode==="demo") fillDemoHistory();
     saveInventory();
   }
 
@@ -499,11 +418,10 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
 
   function goods() {
     const t=words();
-    const sheet=state.panel==="sheet" ? `<div class="panel"><form data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
+    const sheet=state.panel==="sheet" ? `<form class="panel" data-sheet-form><p class="muted">${t.importHelp}</p>
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
       <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.importAction}</button>
-      <p class="message" data-import-status role="status"></p></form>
-      ${mode==="shop"?`<div class="row import-demo"><button type="button" data-mode="demo" ${state.pending?"disabled":""}>${t.tryDemo}</button><p class="muted">${t.demoImportNote}</p></div>`:""}</div>` : "";
+      <p class="message" data-import-status role="status"></p></form>` : "";
     const product=state.panel==="new" ? `<form class="panel" data-new-form><div class="form-grid">
       <label>${t.name}<input name="name" maxlength="70" required></label><label>${t.brand}<input name="brand" maxlength="50"></label>
       <label>${t.size}<input name="size" maxlength="30" required></label><label>${t.category}<select name="category">${allCategories().map(id=>`<option value="${esc(id)}">${esc(categoryLabel(t,id))}</option>`).join("")}</select></label>
@@ -563,8 +481,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     }
     const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+recordedLoss(item),summary[2]+(item.damaged??0)],[0,0,0]);
     const hasMissing=items.some(hasMissingAmounts);
-    const examples=mode!=="demo" || state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
-      ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
+    const examples=items.filter(item=>unitsSold(item)>0).slice(0,6);
     return `<div class="row"><h2>${t.profit}</h2><button type="button" data-earnings-report>${t.earningsReport}</button></div>
       <p data-earnings-report-status class="message" role="status" hidden></p><p class="muted">${t.period}</p><div class="metrics" data-guide-anchor="profit">
       <div class="metric"><span>${t.gross}</span><strong>${currency(totals[0])}</strong></div>
@@ -639,7 +556,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const financialColumns=["Units sold","Sales margin (INR)","Damage loss (INR)","Product result (INR)","Partial records","Legacy estimates"];
     addSheet("Summary",[
       ["Shop Goods six-month Earnings report"],
-      ["Inventory",mode==="demo"?"Demo (sample data)":"Your shop"],
+      ["Inventory","Your shop"],
       ["From",days.at(-1)],["Through",days[0]],["Days with records",daily.size],
       [],financialColumns,
       [overall.units,round(overall.margin),round(overall.damage),round(overall.net),overall.missing,overall.estimated],
@@ -662,7 +579,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       ["Product ID","Product","Brand","Pack size","Damage loss (INR)","Loss-making days","Loss on those days (INR)",
         "Product result (INR)","Partial records","Legacy estimates"],...losses
     ],[22,27,21,15,21,19,25,23,19,19]);
-    XLSX.writeFile(workbook,`Shop-Goods-${mode==="demo"?"Demo-":""}Earnings-${days[0]}.xlsx`,{compression:true});
+    XLSX.writeFile(workbook,`Shop-Goods-Earnings-${days[0]}.xlsx`,{compression:true});
   }
 
   function discountPriceText(item,expiryDays) {
@@ -676,11 +593,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
 
   function recommendation(item) {
     const t=words();
-    const recent=countSales(item,15);
     const reported=[item.sold,...item.history.slice(0,14)].filter(Number.isFinite);
-    const daily=!item.sample?(reported.length?reported.reduce((sum,value)=>sum+value,0)/reported.length:null):
-      item.sold!==null?((item.sold+(recent>=15?countSales(item,14):countSales(item,59)))/(recent>=15?15:60)):
-      recent>=15?recent/15:countSales(item,60)/60;
+    const daily=reported.length?reported.reduce((sum,value)=>sum+value,0)/reported.length:null;
     const onShelf=available(item);
     const expiryDays=daysFromToday(item.expiry);
     if (onShelf>0 && expiryDays<=0) {
@@ -757,8 +671,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
   let theme=preference(themeKey);
   if (theme!=="light" && theme!=="dark") theme=null;
   const darkSystem=document.defaultView?.matchMedia("(prefers-color-scheme: dark)");
-  let guideIndex=!preference(guideKey) && !preference(storageKey("shop")) &&
-    !preference(storageKey("demo")) && !preference("shop-goods.inventory.v1") ? 0 : -1;
+  let guideIndex=!preference(guideKey) && !preference(shopStorageKey) &&
+    !preference("shop-goods.inventory.v2.demo") && !preference("shop-goods.inventory.v1") ? 0 : -1;
   if (!preference(guideKey)) preference(guideKey,"1");
 
   function applyTheme() {
@@ -771,7 +685,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
 
   function guideMarkup(t) {
     const step=guideSteps[guideIndex];
-    if (!step || mode!=="shop" || step.tab!==state.tab) return "";
+    if (!step || step.tab!==state.tab) return "";
     return `<span class="guide-dot" data-guide-dot aria-hidden="true"></span>
       <div class="guide-tip" data-guide-tip role="region" aria-label="${t.guide}">
         <p aria-live="polite">${t[step.copy]}</p>
@@ -814,12 +728,12 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     rollStockDay();
     const t=words();
     root.lang=lang;
-    app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><div class="shop-meta"><p class="muted">${mode==="demo"?t.demoMode:t.myShop}</p>
+    app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><div class="shop-meta"><p class="muted">${t.myShop}</p>
       <div class="appearance" role="group" aria-label="${t.appearance}">
         <button type="button" data-theme-choice="light" aria-label="${t.light}" title="${t.light}"><span aria-hidden="true">☼</span></button>
         <button type="button" data-theme-choice="dark" aria-label="${t.dark}" title="${t.dark}"><span aria-hidden="true">☾</span></button>
       </div></div></div>
-      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
+      <div class="actions"><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
       <nav aria-label="Shop Goods">${tabs.map(tab=>`<button data-tab="${tab}" aria-pressed="${state.tab===tab}">${t[tab]}</button>`).join("")}</nav></header>
       <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>${guideMarkup(t)}`;
     renderTable();
@@ -869,14 +783,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       app.querySelector(next?'[data-guide-action="next"]':`nav [data-tab="${state.tab}"]`)?.focus({preventScroll:true});
       return;
     }
-    if (button.dataset.mode) {
-      if (switchInventory(button.dataset.mode)) {
-        guideIndex=-1;
-        render();
-        app.querySelector(mode==="demo"?'[data-mode="shop"]':'[data-panel="sheet"]')?.focus();
-      }
-      return;
-    }
     if (button.dataset.lang) {lang=button.dataset.lang;state.message="";}
     if (button.dataset.tab) {
       if (button.dataset.tab!==state.tab) guideIndex=-1;
@@ -915,7 +821,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const status = form.querySelector("[data-import-status]");
     const button = form.querySelector("button");
     state.pending = true;
-    app.querySelector("[data-mode]")?.setAttribute("disabled","");
     button.disabled = true;
     button.textContent = words().importing;
     status.textContent = "";
@@ -931,8 +836,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
         return;
       }
       const rows = readInventory(buffer);
-      const replacesDemoSamples = mode==="demo" && !state.importName;
-      const next = new Map(items.filter(item=>!replacesDemoSamples || !item.sample).map(item=>[item.id,item]));
+      const next = new Map(items.map(item=>[item.id,item]));
       for (const {stock,cost,price,...product} of rows) {
         const existing = next.get(product.id);
         if (!existing) {
@@ -943,9 +847,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
         const item = {...existing,...product,stockAdjustment:stock-existing.opening-netMovement(existing)};
         updatePrices(item,cost??existing.cost,price??existing.price);
         next.set(product.id,addIndex(item));
-      }
-      if (replacesDemoSamples) {
-        for (const item of items) if (item.sample) orderedItems.delete(item.id);
       }
       items = [...next.values()];
       state.importName = file.name;
@@ -964,7 +865,6 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       status.textContent = typeof message==="function"?message(error.row):message||t.importError;
     } finally {
       state.pending = false;
-      app.querySelector("[data-mode]")?.removeAttribute("disabled");
       button.disabled = false;
       button.textContent = daily?words().dailyUpload:words().importAction;
     }
