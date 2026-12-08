@@ -107,6 +107,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
 </section>
 <script src="vendor/xlsx.mini.min.js"></script>
 <script src="inventory-import.js"></script>
+<script src="local-stock-sync.js"></script>
 <script>
 (() => {
   const root = document.getElementById("shop-stock-catalog");
@@ -130,6 +131,14 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       category:"Product category", all:"All categories", essentials:"Daily goods", spices:"Spices", snacks:"Snacks",
       drinks:"Drinks", household:"Household goods", oils:"Cooking oils", other:"Other products",
       name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Upload sheet",
+      syncTitle:"Auto-sync Excel", syncConnect:"Connect Excel file", syncChange:"Change file", syncAllow:"Allow access",
+      syncCheck:"Check now", syncDisconnect:"Disconnect", syncLast:(time)=>`Last synced ${time}`,
+      syncIdle:"Choose your stock workbook once. Saved changes are checked while Shop Goods is open.",
+      syncActive:"Auto-sync is on.", syncSession:"Auto-sync is on for this visit. Your browser couldn’t remember the file.",
+      syncPermission:"Allow read access to resume sync.", syncMissing:"File unavailable. Check its location or choose it again.",
+      syncInvalid:"Check the inventory columns and values in the Excel file. Your current stock is unchanged.",
+      syncRetry:"The workbook couldn’t be read. Shop Goods will retry.", syncStorage:"Your browser couldn’t save this update. Keep this tab open to retain it.",
+      syncPickerError:"The browser couldn’t open the file picker.", syncUnsupported:"Auto-sync is unavailable in this browser. You can still upload an Excel file.",
       importFile:"Excel workbook (.xlsx)", importAction:"Upload workbook", importing:"Uploading…",
       importHelp:"Matching Product IDs get the workbook’s shelf count and keep their daily entries and sales history.",
       importDone:(count)=>`${count} product${count==="1"?"":"s"} imported.`, importError:"Could not read this Excel workbook.",
@@ -183,6 +192,14 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       category:"सामान की श्रेणी", all:"सभी श्रेणियाँ", essentials:"रोज़मर्रा का सामान", spices:"मसाले", snacks:"नाश्ता",
       drinks:"पेय", household:"घरेलू सामान", oils:"खाने का तेल", other:"अन्य सामान",
       name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"शीट अपलोड करें",
+      syncTitle:"Excel अपने आप अपडेट करें", syncConnect:"Excel फ़ाइल जोड़ें", syncChange:"फ़ाइल बदलें", syncAllow:"अनुमति दें",
+      syncCheck:"अभी जाँचें", syncDisconnect:"फ़ाइल हटाएँ", syncLast:(time)=>`पिछला अपडेट ${time}`,
+      syncIdle:"स्टॉक की Excel फ़ाइल एक बार चुनें। Shop Goods खुला रहने पर सेव किए गए बदलाव जाँचे जाते हैं।",
+      syncActive:"अपने आप अपडेट चालू है।", syncSession:"इस बार अपने आप अपडेट चालू है। ब्राउज़र फ़ाइल याद नहीं रख सका।",
+      syncPermission:"अपडेट फिर शुरू करने के लिए फ़ाइल पढ़ने की अनुमति दें।", syncMissing:"फ़ाइल नहीं मिली। उसका स्थान जाँचें या उसे फिर चुनें।",
+      syncInvalid:"Excel में स्टॉक के कॉलम और मान जाँचें। आपका मौजूदा स्टॉक वैसा ही है।",
+      syncRetry:"फ़ाइल नहीं पढ़ी जा सकी। Shop Goods फिर कोशिश करेगा।", syncStorage:"ब्राउज़र इस अपडेट को सेव नहीं कर सका। इसे बनाए रखने के लिए टैब खुला रखें।",
+      syncPickerError:"ब्राउज़र फ़ाइल चुनने का विकल्प नहीं खोल सका।", syncUnsupported:"इस ब्राउज़र में अपने आप अपडेट उपलब्ध नहीं है। आप Excel फ़ाइल अपलोड कर सकते हैं।",
       importFile:"Excel फ़ाइल (.xlsx)", importAction:"फ़ाइल अपलोड करें", importing:"अपलोड हो रहा है…",
       importHelp:"समान उत्पाद आईडी का बचा स्टॉक फ़ाइल से अपडेट होगा। दैनिक एंट्री और पुरानी बिक्री बनी रहेंगी।",
       importDone:(count)=>`${count} उत्पाद आयात किए गए।`, importError:"Excel फ़ाइल नहीं पढ़ी जा सकी।",
@@ -290,14 +307,17 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
   const savedShop = readInventoryState(shopStorageKey) ?? readLegacyShop();
   let items = (savedShop?.items ?? []).map(addIndex);
   const orderedItems = new Set(savedShop?.orderedItems ?? []);
+  let shopWriteId=savedShop?.writeId;
   const state = {tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,
     otherCosts:savedShop?.otherCosts??0,importName:savedShop?.importName??"",message:"",dailyMessage:"",panel:"",
-    pending:false,stockMessage:"",storageError:false,day:savedShop?.day||isoDay(0)};
+    pending:false,stockMessage:"",storageError:false,day:savedShop?.day||isoDay(0),sheetSync:savedShop?.sheetSync};
 
   function saveInventory() {
     try {
+      const writeId=crypto.randomUUID();
       localStorage.setItem(shopStorageKey,JSON.stringify({items,importName:state.importName,day:state.day,
-        otherCosts:state.otherCosts,orderedItems:[...orderedItems]}));
+        otherCosts:state.otherCosts,orderedItems:[...orderedItems],sheetSync:state.sheetSync,writeId}));
+      shopWriteId=writeId;
       state.storageError=false;
     } catch {
       state.storageError=true;
@@ -416,6 +436,23 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <tbody>${list.map(item=>`<tr><td><button class="product" data-item="${item.id}" aria-label="${esc(productLabel(item))}">${esc(item.name)}</button></td><td>${esc(item.brand)}</td><td>${esc(item.size)}</td><td class="result">${fmt(available(item))}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
+  function syncControls() {
+    const t=words(), {key,name}=stockSync.status;
+    const connected=stockSync.connected;
+    if (!stockSync.supported) return `<p class="panel">${t.syncUnsupported}</p>`;
+    const at=state.sheetSync?.id===stockSync.status.id ? state.sheetSync?.at : null;
+    const statusText=state.storageError && ["syncActive","syncSession"].includes(key)?t.syncStorage:t[key];
+    return `<div class="panel"><div class="row"><strong>${t.syncTitle}</strong>
+      <div class="actions"><button type="button" data-sync="choose">${connected?t.syncChange:t.syncConnect}</button>
+      ${connected?`<button type="button" data-sync="check">${key==="syncPermission"?t.syncAllow:t.syncCheck}</button>
+      <button type="button" data-sync="disconnect">${t.syncDisconnect}</button>`:""}</div></div>
+      <p class="muted" role="status">${name?`${esc(name)} · `:""}${statusText}${connected && at?` · ${t.syncLast(new Date(at).toLocaleString(locale()))}`:""}</p></div>`;
+  }
+
+  function goodsCatalog() {
+    return items.length?`${searchBar()}<div data-catalog></div>`:`<p class="panel">${words().emptyGoods}</p>`;
+  }
+
   function goods() {
     const t=words();
     const sheet=state.panel==="sheet" ? `<form class="panel" data-sheet-form><p class="muted">${t.importHelp}</p>
@@ -432,9 +469,9 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <label>${t.price} (₹)<input name="price" type="number" min="0" step="0.01"></label>
       </div><button class="primary">${t.save}</button></form>` : "";
     return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new" data-guide-anchor="add">${t.newItem}</button><button data-panel="sheet" data-guide-anchor="import">${t.link}</button></div></div>
-      ${sheet}${product}
+      ${sheet}${state.panel==="sheet"?`<div data-sync-controls>${syncControls()}</div>`:""}${product}
       ${state.importName?`<p class="muted">${esc(state.importName)}</p>`:""}
-      ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}${items.length?`${searchBar()}<div data-catalog></div>`:`<p class="panel">${t.emptyGoods}</p>`}`;
+      ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}<div data-goods-catalog>${goodsCatalog()}</div>`;
   }
 
   function emptyTab(title,message,preview="") {
@@ -783,6 +820,10 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       app.querySelector(next?'[data-guide-action="next"]':`nav [data-tab="${state.tab}"]`)?.focus({preventScroll:true});
       return;
     }
+    const syncAction=button.dataset.sync;
+    if (syncAction==="choose") { void stockSync.choose(); return; }
+    if (syncAction==="check") { void stockSync.checkNow(); return; }
+    if (syncAction==="disconnect") { void stockSync.disconnect(); return; }
     if (button.dataset.lang) {lang=button.dataset.lang;state.message="";}
     if (button.dataset.tab) {
       if (button.dataset.tab!==state.tab) guideIndex=-1;
@@ -816,6 +857,71 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     state.dailyMessage=words().dailyDone(fmt(updated.size));
   }
 
+  function mergeInventoryRows(rows, previous={}) {
+    const next = new Map(items.map(item=>[item.id,item]));
+    for (const {stock,cost,price,...product} of rows) {
+      const existing=next.get(product.id);
+      if (!existing) {
+        next.set(product.id,addIndex({...product,cost,price,opening:stock,
+          history:[],lead:2,incoming:0,received:0,sold:null,damaged:0,spoilage:0}));
+        continue;
+      }
+      const before=previous[product.id];
+      if (before && stock===before.stock && cost===before.cost && price===before.price &&
+          Object.entries(product).every(([key,value])=>value===before[key])) continue;
+      const updated={...existing};
+      for (const [key,value] of Object.entries(product)) {
+        if (!before || value!==before[key]) updated[key]=value;
+      }
+      if (!before || stock!==before.stock) updated.stockAdjustment=stock-existing.opening-netMovement(existing);
+      updatePrices(updated,cost!=null && (!before || cost!==before.cost)?cost:existing.cost,
+        price!=null && (!before || price!==before.price)?price:existing.price);
+      next.set(product.id,addIndex(updated));
+    }
+    items=[...next.values()];
+  }
+
+  function refreshSavedShop() {
+    const latest=readInventoryState(shopStorageKey);
+    if (!latest || latest.writeId===shopWriteId || state.storageError) return;
+    shopWriteId=latest.writeId;
+    items=latest.items.map(addIndex);
+    state.day=latest.day||state.day;
+    state.otherCosts=latest.otherCosts??0;
+    state.importName=latest.importName??"";
+    state.sheetSync=latest.sheetSync;
+    orderedItems.clear();
+    for (const id of latest.orderedItems??[]) orderedItems.add(id);
+  }
+
+  function applyConnectedWorkbook(buffer,version) {
+    const rows=readInventory(buffer);
+    const wasEmpty=!items.length;
+    refreshSavedShop();
+    rollStockDay();
+    const prior=state.sheetSync;
+    if (prior?.id===version.id && prior.version===version.version) return;
+    const previous=prior?.id===version.id?prior.rows:{};
+    mergeInventoryRows(rows,previous);
+    state.sheetSync={...version,at:Date.now(),rows:{...previous,...Object.fromEntries(rows.map(row=>[row.id,row]))}};
+    saveInventory();
+    const catalog=app.querySelector("[data-goods-catalog]");
+    if (wasEmpty && catalog) catalog.innerHTML=goodsCatalog();
+    renderTable();
+  }
+
+  const stockSync=createLocalStockSync(document.defaultView,{
+    snapshot:()=>state.storageError?state.sheetSync:readInventoryState(shopStorageKey)?.sheetSync??state.sheetSync,
+    canRead:()=>!state.pending && !document.activeElement?.closest?.("[data-stock-form]"),
+    apply:applyConnectedWorkbook,
+    notify:()=>{
+      const controls=app.querySelector("[data-sync-controls]");
+      if (!controls) return;
+      const markup=syncControls();
+      if (controls.innerHTML!==markup) controls.innerHTML=markup;
+    }
+  });
+
   async function importInventory(file,form,daily) {
     if (state.pending) return;
     const status = form.querySelector("[data-import-status]");
@@ -827,6 +933,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     try {
       if (!file || !/\.xlsx$/i.test(file.name) || file.size > 5*1024*1024) throw new Error("size");
       const buffer = await file.arrayBuffer();
+      refreshSavedShop();
       rollStockDay();
       if (daily) {
         updateDailyStock(buffer);
@@ -836,19 +943,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
         return;
       }
       const rows = readInventory(buffer);
-      const next = new Map(items.map(item=>[item.id,item]));
-      for (const {stock,cost,price,...product} of rows) {
-        const existing = next.get(product.id);
-        if (!existing) {
-          next.set(product.id,addIndex({...product,cost,price,opening:stock,
-            history:[],lead:2,incoming:0,received:0,sold:null,damaged:0,spoilage:0}));
-          continue;
-        }
-        const item = {...existing,...product,stockAdjustment:stock-existing.opening-netMovement(existing)};
-        updatePrices(item,cost??existing.cost,price??existing.price);
-        next.set(product.id,addIndex(item));
-      }
-      items = [...next.values()];
+      mergeInventoryRows(rows);
       state.importName = file.name;
       state.queries = {goods:"",stock:""};
       state.category = "all";
@@ -878,6 +973,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       void importInventory(data.get("workbook"),form,form.hasAttribute("data-daily-form"));
       return;
     }
+    refreshSavedShop();
     if (form.hasAttribute("data-stock-form")) {
       rollStockDay();
       if (form.dataset.stockDay!==state.day) {
@@ -920,6 +1016,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     render();
   });
   render();
+  void stockSync.start();
 })();
 </script>
 </body>
