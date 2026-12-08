@@ -419,6 +419,18 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <select data-sort aria-label="${t.productSort}">${[["category",t.productSort],["low",t.lowSort],["high",t.highSort]].map(([id,label])=>`<option value="${id}" ${state.sort===id?"selected":""}>${label}</option>`).join("")}</select>`:""}</div>`;
   }
 
+  function replaceSyncedMarkup(target,markup) {
+    if (target.innerHTML===markup) return;
+    const scroller=target.querySelector(".scroll");
+    const top=scroller?.scrollTop??0, left=scroller?.scrollLeft??0;
+    const active=document.activeElement;
+    const item=active?.dataset.item && target.contains(active)?active.dataset.item:null;
+    target.innerHTML=markup;
+    target.querySelector(".scroll")?.scrollTo(left,top);
+    if (item) Array.from(target.querySelectorAll("[data-item]"))
+      .find(button=>button.dataset.item===item)?.focus({preventScroll:true});
+  }
+
   function renderTable() {
     const target=app.querySelector("[data-catalog]");
     if (!target) return;
@@ -426,17 +438,17 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const t=words();
     const count=`<p class="muted" aria-live="polite">${t.count(fmt(list.length))}</p>`;
     if (!list.length) {
-      target.innerHTML=count+`<p class="panel">${t.none}</p>`;
+      replaceSyncedMarkup(target,count+`<p class="panel">${t.none}</p>`);
       return;
     }
     if (state.tab==="stock") {
-      target.innerHTML=count+`<div class="picker-list scroll" role="group" aria-label="${t.name}">${list.map(item=>`
+      replaceSyncedMarkup(target,count+`<div class="picker-list scroll" role="group" aria-label="${t.name}">${list.map(item=>`
         <button type="button" data-item="${item.id}" aria-pressed="${state.item===item.id}">
-        <span>${esc(productLabel(item))}</span><span>${t.onShelf} ${fmt(available(item))}</span></button>`).join("")}</div>`;
+        <span>${esc(productLabel(item))}</span><span>${t.onShelf} ${fmt(available(item))}</span></button>`).join("")}</div>`);
       return;
     }
-    target.innerHTML=count+`<div class="table scroll" role="region" aria-label="${t.goods}"><table><thead><tr><th>${t.name}</th><th>${t.brand}</th><th>${t.size}</th><th>${t.onShelf}</th></tr></thead>
-      <tbody>${list.map(item=>`<tr><td><button class="product" data-item="${item.id}" aria-label="${esc(productLabel(item))}">${esc(item.name)}</button></td><td>${esc(item.brand)}</td><td>${esc(item.size)}</td><td class="result">${fmt(available(item))}</td></tr>`).join("")}</tbody></table></div>`;
+    replaceSyncedMarkup(target,count+`<div class="table scroll" role="region" aria-label="${t.goods}"><table><thead><tr><th>${t.name}</th><th>${t.brand}</th><th>${t.size}</th><th>${t.onShelf}</th></tr></thead>
+      <tbody>${list.map(item=>`<tr><td><button class="product" data-item="${item.id}" aria-label="${esc(productLabel(item))}">${esc(item.name)}</button></td><td>${esc(item.brand)}</td><td>${esc(item.size)}</td><td class="result">${fmt(available(item))}</td></tr>`).join("")}</tbody></table></div>`);
   }
 
   function syncControls() {
@@ -494,9 +506,9 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
       <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.dailyUpload}</button>
       <p class="message" data-import-status role="status"></p></form>` : "";
-    const edit=item?`<form class="panel" data-stock-form data-stock-day="${state.day}"><h3>${esc(productLabel(item))}</h3>
+    const edit=item?`<form class="panel" data-stock-form data-stock-day="${state.day}"><div data-stock-product><h3>${esc(productLabel(item))}</h3>
       <p class="muted">Product ID: ${esc(item.sku||item.id)}</p>
-      ${item.batchId?`<p class="muted">${t.batch}: ${esc(item.batchId)}</p>`:""}
+      ${item.batchId?`<p class="muted">${t.batch}: ${esc(item.batchId)}</p>`:""}</div>
       <div class="form-grid"><label>${t.sold}<input name="sold" type="number" min="0" step="any" value="${item.sold??""}"></label>
       <label>${t.received}<input name="received" type="number" min="0" step="any" value="${item.received}" required></label>
       <label>${t.cost} (₹)<input name="cost" type="number" min="0" step="0.01" value="${item.cost??""}"></label>
@@ -504,7 +516,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <label>${t.expiry}<input name="expiry" type="date" value="${esc(item.expiry)}"></label>
       <label>${t.damaged}<input name="damaged" type="number" min="0" step="any" value="${item.damaged??0}" required></label>
       ${item.incoming>0?`<label>${t.expectedDelivery}<input name="expectedDelivery" type="date" value="${esc(item.expectedDelivery||"")}"></label>`:""}</div>
-      <div class="metrics"><div class="metric"><span>${t.remains}</span><strong class="result">${fmt(available(item))}</strong></div>
+      <div class="metrics" data-stock-metrics><div class="metric"><span>${t.remains}</span><strong class="result">${fmt(available(item))}</strong></div>
       <div class="metric warm"><span>${t.pending}</span><strong class="result">${fmt(incoming(item))}</strong></div></div>
       <button class="primary">${t.update}</button><p class="message" role="status" data-stock-message>${state.stockMessage?t[state.stockMessage]:""}</p></form>`:"";
     return `<div class="row"><h2>${t.stock}</h2><div class="actions">
@@ -525,13 +537,13 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const hasMissing=items.some(hasMissingAmounts);
     const examples=items.filter(item=>unitsSold(item)>0).slice(0,6);
     return `<div class="row"><h2>${t.profit}</h2><button type="button" data-earnings-report>${t.earningsReport}</button></div>
-      <p data-earnings-report-status class="message" role="status" hidden></p><p class="muted">${t.period}</p><div class="metrics" data-guide-anchor="profit">
+      <p data-earnings-report-status class="message" role="status" hidden></p><p class="muted">${t.period}</p><div data-earnings-totals><div class="metrics" data-guide-anchor="profit">
       <div class="metric"><span>${t.gross}</span><strong>${currency(totals[0])}</strong></div>
       <div class="metric warm" data-damage-loss><span>${t.damageLoss}</span><strong>${currency(totals[1])}</strong><span>${t.damaged}: ${fmt(totals[2])}</span></div>
       <div class="metric" data-actual-profit><span>${t.result}</span><strong>${currency(totals[0]-totals[1]-state.otherCosts)}</strong></div>
-      </div><p class="muted">${t.profitNote}</p>${hasMissing?`<p class="message">${t.missingPrices}</p>`:""}
+      </div><p class="muted">${t.profitNote}</p>${hasMissing?`<p class="message">${t.missingPrices}</p>`:""}</div>
       <form class="panel" data-profit-form><div class="form-grid"><label>${t.otherCosts}<input type="number" min="0" step="0.01" name="expenses" value="${state.otherCosts}" required></label></div><button>${t.applyCosts}</button></form>
-      <div class="table"><table><thead><tr><th>${t.name}</th><th>${t.cost}</th><th>${t.price}</th><th>${t.gross}</th></tr></thead><tbody>
+      <div class="table"><table><thead><tr><th>${t.name}</th><th>${t.cost}</th><th>${t.price}</th><th>${t.gross}</th></tr></thead><tbody data-earnings-rows>
       ${examples.map(item=>`<tr><td>${esc(productLabel(item))}</td><td>${item.cost==null?"—":currency(item.cost)}</td><td>${item.price==null?"—":currency(item.price)}</td><td class="result">${currency(recordedMargin(item))}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
@@ -916,6 +928,42 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     for (const id of latest.orderedItems??[]) orderedItems.add(id);
   }
 
+  function refreshSyncedView(wasEmpty) {
+    const view=app.querySelector("main");
+    if (!view) return;
+    const next=document.createElement("template");
+    next.innerHTML=({goods,stock,profit,advice})[state.tab]();
+    const regions={
+      goods:wasEmpty?["[data-goods-catalog]"]:["[data-category]"],
+      stock:["[data-stock-product]","[data-stock-metrics]"],
+      profit:["[data-earnings-totals]","[data-earnings-rows]"],
+      advice:['[data-guide-anchor="advice"]']
+    };
+    if (wasEmpty && items.length && ["stock","profit"].includes(state.tab)) {
+      // The empty version of either tab has no editable controls.
+      view.innerHTML=next.innerHTML;
+    } else {
+      for (const selector of regions[state.tab]) {
+        const current=view.querySelector(selector), updated=next.content.querySelector(selector);
+        if (current && updated) replaceSyncedMarkup(current,updated.innerHTML);
+      }
+      const form=view.querySelector("[data-stock-form]");
+      const fresh=next.content.querySelector("[data-stock-form]");
+      if (form && fresh && form.dataset.stockDay===fresh.dataset.stockDay) {
+        // Bring untouched fields up to date without changing a draft or an incomplete number.
+        for (const input of form.querySelectorAll("input")) {
+          const update=fresh.elements.namedItem(input.name);
+          if (update && input.value===input.defaultValue && !input.validity.badInput) {
+            input.defaultValue=update.defaultValue;
+            input.value=update.defaultValue;
+          }
+        }
+      }
+    }
+    renderTable();
+    positionGuide();
+  }
+
   function applyConnectedWorkbook(buffer,version,force=false) {
     const rows=readInventory(buffer);
     const wasEmpty=!items.length;
@@ -927,14 +975,12 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     mergeInventoryRows(rows,previous);
     state.sheetSync={...version,at:Date.now(),rows:{...previous,...Object.fromEntries(rows.map(row=>[row.id,row]))}};
     saveInventory();
-    const catalog=app.querySelector("[data-goods-catalog]");
-    if (wasEmpty && catalog) catalog.innerHTML=goodsCatalog();
-    renderTable();
+    refreshSyncedView(wasEmpty);
   }
 
   const stockSync=createLocalStockSync(document.defaultView,{
     snapshot:()=>state.storageError?state.sheetSync:readInventoryState(shopStorageKey)?.sheetSync??state.sheetSync,
-    canRead:()=>!state.pending && !document.activeElement?.closest?.("[data-stock-form]"),
+    canRead:()=>!state.pending,
     apply:applyConnectedWorkbook,validate:readInventory,
     notify:()=>{
       const controls=app.querySelector("[data-sync-controls]");
