@@ -49,9 +49,9 @@ function createLocalStockSync(browser, {snapshot, canRead, apply, notify}) {
           const saved=await connectedWorkbook("get");
           if (saved?.id!==current.id || !canRead()) return;
         }
-        await apply(buffer,{id:current.id,name:file.name,version});
+        await apply(buffer,{id:current.id,name:file.name,version},force);
       }
-      report(current.remembered?"syncActive":"syncSession");
+      report(current.remembered?(interactive?"syncChecked":"syncActive"):"syncSession");
     } catch (error) {
       if (current!==connection) return;
       report(error.name==="NotAllowedError"?"syncPermission":
