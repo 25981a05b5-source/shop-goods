@@ -28,9 +28,9 @@ Demand is estimated per variant. Built-in demo products use a 15-day daily sales
 
 Recommendations are advisory. They leave inventory prices and purchase orders unchanged.
 
-## Quick tour
+## Feature help
 
-First-time visitors see a short guide to the four tabs before entering inventory. Close it when you are ready, or use **Quick tour** in the header to open it again. The guide follows the current language and leaves your inventory as it is.
+Each tab has its own optional explanation. **Add product** and **Import spreadsheet** also explain their steps inside their respective panels. Help opens only when selected.
 
 ## Try the demo
 
