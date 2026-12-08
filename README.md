@@ -52,6 +52,12 @@ In **Stock**, select **Upload sheet**, choose an `.xlsx` file under 5 MB, then s
 
 Imports keep existing products with other IDs, including manually added products. An inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Daily Sales**. The app reads Excel files locally and stores inventory and edits in the current browser.
 
+## Connect a local Excel stock workbook
+
+In **Stock → Upload sheet**, choose **Connect Excel file** in a supporting desktop browser and select your inventory .xlsx file. Shop Goods reads the file locally and checks for saved changes about every 10 seconds while the tab is visible and when you return to it. Keep using the same Product IDs. Changed **Stock units** refresh the shelf count. Edits to prices or other columns leave the shelf count alone, and unchanged rows and daily history are preserved. Removing a row from Excel leaves the product in Shop Goods.
+
+Use **Check now** to check right away or **Allow access** if the browser asks again. Choose **Change file** if you move or replace the workbook and the old link stops working. **Disconnect** stops syncing and keeps the inventory already recorded. Auto-sync reads stock workbooks in one direction, from Excel to Shop Goods. It does not run while the site is closed or sync a Google Sheets link. Manual uploads are available in browsers without the required file picker.
+
 ## Upload daily stock totals
 
 In **Daily Sales**, select **Upload daily Excel** and choose your own `.xlsx` workbook. Use a sheet named **Daily stock** or put the daily records in the first sheet. Include **Product ID** and at least one of these columns: **Units sold**, **Units received**, or **Damaged or spoiled units**. Use the same product IDs as your inventory.
