@@ -16,11 +16,17 @@ Download or clone the repository, then open `index.html` in a modern browser. Ke
 | Add Goods | Start with an empty inventory. Add products manually or import an Excel (.xlsx) inventory. |
 | Stock Updates | Edit sales, receipts, damaged units, prices, and expiry, or upload a daily Excel sheet. Sold and damaged units reduce shelf stock. |
 | Profit & Loss | Review recorded sales margins, damage and spoilage losses at buy price, and entered expenses. |
-| Recommendations | Review reorder quantities and see when to wait or hold based on estimated demand, supplier lead time, incoming stock and expiry risk. |
+| Recommendations | See one priority product each for **Buy**, **Sell at a discount**, and **Do not buy**, when applicable. |
 
 ## How reorder suggestions work
 
-Demand is estimated per variant. Built-in demo products use a 15-day daily sales average when at least 15 units sold during that period. For slower movers the demo uses a 60-day average. It compares estimated time to stockout with the supplier's lead time. The estimate counts the unreceived balance of an order when its expected delivery date is today or later and falls before shelf stock is projected to run out. Excess units likely to expire, zero estimated demand or recorded spoilage costs exceeding the profit on recorded sales can trigger a hold. Stock already past its expiry date is flagged for removal.
+Demand is estimated per variant. Built-in demo products use a 15-day daily sales average when at least 15 units sold during that period. For slower movers the demo uses a 60-day average. Each product can appear in one card. The app uses these rules:
+
+- **Buy** shows the most urgent stockout relative to supplier lead time. Pending stock counts when a recorded delivery date is today or later and falls by the projected stockout. Previously marked orders stay out of this card.
+- **Sell at a discount** prioritizes the nearest expiry within the next 1–7 days when estimated sales leave stock unsold. The suggested price is 10% below the selling price, or 20% below when two days or less remain, rounded to paise and kept at or above buy cost. The card explains when the recorded prices leave no room for a discount.
+- **Do not buy** prioritizes expired stock, then items expiring today, confirmed losses, and excess stock with at least three recorded sales days. Expiry is recorded by date, so the expiry day itself is excluded from discount suggestions.
+
+Recommendations are advisory. They leave inventory prices and purchase orders unchanged.
 
 ## Try the demo
 
