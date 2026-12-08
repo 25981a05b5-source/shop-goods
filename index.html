@@ -6,7 +6,6 @@
 <title>Shop Goods</title>
 <style>
     #shop-stock-catalog {
-      color-scheme: light dark;
       --bg: light-dark(#f6f3ec,#181d2a);
       --surface: light-dark(#fffefa,#232c3c);
       --text: light-dark(#15233b,#f0f2f7);
@@ -47,9 +46,12 @@
     #shop-stock-catalog .search.single {grid-template-columns:1fr}
     #shop-stock-catalog input,#shop-stock-catalog label select {width:100%}
     #shop-stock-catalog .panel {background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:12px}
-    #shop-stock-catalog .feature-help {margin-block:6px 10px}
-    #shop-stock-catalog .feature-help summary {color:var(--accent);cursor:pointer;font-size:13px;font-weight:650;width:fit-content}
-    #shop-stock-catalog .feature-help p {margin-top:5px}
+    #shop-stock-catalog .appearance {display:flex;gap:4px}
+    #shop-stock-catalog .guide-tip,#shop-stock-catalog .guide-dot {position:fixed;z-index:5;visibility:hidden}
+    #shop-stock-catalog .guide-tip {width:min(18rem,calc(100vw - 24px));padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 22px #0003}
+    #shop-stock-catalog .guide-tip .actions {justify-content:flex-end;margin-top:9px}
+    #shop-stock-catalog .guide-tip button {min-height:34px;padding:5px 10px;font-size:13px}
+    #shop-stock-catalog .guide-dot {width:12px;height:12px;border:2px solid var(--surface);border-radius:50%;background:var(--accent);pointer-events:none;transform:translate(-50%,-50%)}
     #shop-stock-catalog .import-demo {border-top:1px solid var(--border);padding-top:12px;margin-top:10px;justify-content:flex-start}
     #shop-stock-catalog .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-block:10px}
     #shop-stock-catalog label {display:grid;gap:4px;align-content:start;font-weight:600}
@@ -90,8 +92,11 @@
     }
 
 
-html,body{margin:0}body{background:#f6f3ec;padding:12px}
-@media (prefers-color-scheme:dark){body{background:#181d2a}}
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+html,body{margin:0}
+body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
 </style>
 </head>
 <body>
@@ -111,15 +116,13 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       goods:"Add Goods", stock:"Stock Updates", profit:"Profit & Loss", advice:"Recommendations", myShop:"Your shop",
       demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Add demo data", returnShop:"Back to my shop",
       demoImportNote:"Explore 240 sample products in a separate demo.",
-      goodsHelp:"How Add Goods works", stockHelp:"How Stock Updates works", profitHelp:"How Profit & Loss works",
-      adviceHelp:"How Recommendations works", newHelp:"How to add a product", sheetHelp:"How to import a workbook",
-      goodsHelpText:"Build your stock list by adding products one at a time or importing an Excel workbook. Search by name, brand, or size. Use the category and sales sort to narrow the list.",
-      newHelpText:"Enter the product and pack size, then count how many units are on the shelf. Add buy and sell prices for profit tracking, and an expiry date or supplier lead time when known.",
-      sheetHelpText:"Upload an Excel workbook with Product ID, Product, Pack size, and Stock units columns. To practice, choose Add demo data below, then use Back to my shop when you are done.",
-      sheetDemoHelpText:"Try importing an Excel workbook here. The first import replaces the built-in demo products. Back to my shop returns to your own inventory.",
-      stockHelpText:"Select a product and save the day’s total sold, received, and damaged units. Use Upload daily Excel to update several products from your own workbook. Closing stock carries forward to tomorrow.",
-      profitHelpText:"See sales margin for the last seven days and how damage and spoilage affect it. Enter your other expenses to see the remaining profit.",
-      adviceHelpText:"Buy suggests a restock quantity. Sell at a discount flags stock likely to be left before expiry. Do not buy flags expiry, losses, or poor demand. Choose the product name to see its stock details.",
+      appearance:"Appearance", light:"Light", dark:"Dark", guide:"First-visit guide",
+      guideSkip:"Skip", guideNext:"Next", guideDone:"Done",
+      guideAdd:"Add an item to your inventory. Start with the product name, pack size, and current stock.",
+      guideImport:"Upload an Excel workbook to add or update products. Open Import spreadsheet to try demo data.",
+      guideStock:"Upload today’s sales, receipts, and damaged units. You can also update products one at a time.",
+      guideProfit:"See profit, spoilage losses, and expenses here after recording sales.",
+      guideAdvice:"See what to buy, discount before expiry, or skip buying, with a reason for each.",
       emptyGoods:"Your inventory is empty. Add a product manually or import an Excel workbook.",
       emptyStock:"Add a product before recording sales, receipts, or damaged units.",
       emptyProfit:"Add products and record sales to see profit and loss.",
@@ -168,15 +171,13 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       goods:"सामान जोड़ें", stock:"स्टॉक अपडेट", profit:"मुनाफ़ा और घाटा", advice:"स्टॉक की सलाह", myShop:"आपकी दुकान",
       demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा जोड़ें", returnShop:"मेरी दुकान पर लौटें",
       demoImportNote:"अलग डेमो में 240 नमूना उत्पाद देखें।",
-      goodsHelp:"सामान जोड़ें कैसे काम करता है", stockHelp:"स्टॉक अपडेट कैसे करें", profitHelp:"मुनाफ़ा और घाटा कैसे देखें",
-      adviceHelp:"स्टॉक की सलाह कैसे समझें", newHelp:"नया उत्पाद कैसे जोड़ें", sheetHelp:"Excel फ़ाइल कैसे आयात करें",
-      goodsHelpText:"एक-एक करके सामान जोड़ें या Excel फ़ाइल आयात करें। नाम, ब्रांड या साइज़ से खोजें। सूची देखने के लिए श्रेणी और बिक्री क्रम चुनें।",
-      newHelpText:"उत्पाद और पैक का साइज़ लिखें, फिर शेल्फ़ पर बची इकाइयाँ दर्ज करें। मुनाफ़ा देखने के लिए खरीद और बिक्री के दाम जोड़ें। पता हो तो एक्सपायरी और डिलीवरी में लगने वाले दिन भी लिखें।",
-      sheetHelpText:"Product ID, Product, Pack size और Stock units वाले कॉलम की Excel फ़ाइल अपलोड करें। अभ्यास के लिए नीचे डेमो डेटा जोड़ें चुनें। फिर मेरी दुकान पर लौटें चुनें।",
-      sheetDemoHelpText:"यहाँ Excel फ़ाइल आयात करके देखें। पहला आयात डेमो के नमूना उत्पादों को बदलता है। मेरी दुकान पर लौटें से अपना स्टॉक देखें।",
-      stockHelpText:"उत्पाद चुनें और आज बिकी, मिली और खराब इकाइयों की कुल संख्या सेव करें। कई उत्पादों को अपडेट करने के लिए अपनी दैनिक Excel फ़ाइल अपलोड करें। बचा स्टॉक अगले दिन जुड़ता है।",
-      profitHelpText:"पिछले सात दिनों का बिक्री मुनाफ़ा और खराब माल का नुकसान देखें। अन्य खर्च दर्ज करके बचा मुनाफ़ा देखें।",
-      adviceHelpText:"खरीदें में सुझाई गई मात्रा दिखती है। छूट पर बेचें में एक्सपायरी से पहले बच सकने वाला स्टॉक दिखता है। न खरीदें में एक्सपायरी, घाटा या कम माँग के संकेत दिखते हैं। स्टॉक विवरण के लिए उत्पाद चुनें।",
+      appearance:"रंग थीम", light:"हल्की", dark:"गहरी", guide:"पहली बार के लिए मार्गदर्शन",
+      guideSkip:"छोड़ें", guideNext:"आगे", guideDone:"हो गया",
+      guideAdd:"अपनी स्टॉक सूची में सामान जोड़ें। नाम, पैक का साइज़ और मौजूदा स्टॉक दर्ज करें।",
+      guideImport:"उत्पाद जोड़ने या अपडेट करने के लिए Excel फ़ाइल अपलोड करें। डेमो डेटा के लिए स्प्रेडशीट आयात करें खोलें।",
+      guideStock:"आज की बिक्री, प्राप्त माल और खराब इकाइयों की Excel फ़ाइल अपलोड करें। आप एक-एक उत्पाद भी अपडेट कर सकते हैं।",
+      guideProfit:"बिक्री दर्ज करने के बाद यहाँ मुनाफ़ा, खराब माल का नुकसान और खर्च देखें।",
+      guideAdvice:"कारण के साथ देखें कि क्या खरीदें, एक्सपायरी से पहले छूट पर बेचें या न खरीदें।",
       emptyGoods:"आपकी स्टॉक सूची खाली है। सामान जोड़ें या Excel फ़ाइल आयात करें।",
       emptyStock:"बिक्री, प्राप्त माल या खराब इकाइयाँ दर्ज करने से पहले सामान जोड़ें।",
       emptyProfit:"मुनाफ़ा और घाटा देखने के लिए सामान जोड़ें और बिक्री दर्ज करें।",
@@ -439,18 +440,14 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <tbody>${list.map(item=>`<tr><td><button class="product" data-item="${item.id}" aria-label="${esc(productLabel(item))}">${esc(item.name)}</button></td><td>${esc(item.brand)}</td><td>${esc(item.size)}</td><td class="result">${fmt(available(item))}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
-  function featureHelp(label,description) {
-    return `<details class="feature-help"><summary>${label}</summary><p class="muted">${description}</p></details>`;
-  }
-
   function goods() {
     const t=words();
-    const sheet=state.panel==="sheet" ? `<div class="panel">${featureHelp(t.sheetHelp,mode==="shop"?t.sheetHelpText:t.sheetDemoHelpText)}<form data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
+    const sheet=state.panel==="sheet" ? `<div class="panel"><form data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
       <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.importAction}</button>
       <p class="message" data-import-status role="status"></p></form>
       ${mode==="shop"?`<div class="row import-demo"><button type="button" data-mode="demo" ${state.pending?"disabled":""}>${t.tryDemo}</button><p class="muted">${t.demoImportNote}</p></div>`:""}</div>` : "";
-    const product=state.panel==="new" ? `<form class="panel" data-new-form>${featureHelp(t.newHelp,t.newHelpText)}<div class="form-grid">
+    const product=state.panel==="new" ? `<form class="panel" data-new-form><div class="form-grid">
       <label>${t.name}<input name="name" maxlength="70" required></label><label>${t.brand}<input name="brand" maxlength="50"></label>
       <label>${t.size}<input name="size" maxlength="30" required></label><label>${t.category}<select name="category">${allCategories().map(id=>`<option value="${esc(id)}">${esc(categoryLabel(t,id))}</option>`).join("")}</select></label>
       <label>${t.opening}<input name="opening" type="number" min="0" step="any" value="0" required></label>
@@ -459,19 +456,22 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <label>${t.cost} (₹)<input name="cost" type="number" min="0" step="0.01"></label>
       <label>${t.price} (₹)<input name="price" type="number" min="0" step="0.01"></label>
       </div><button class="primary">${t.save}</button></form>` : "";
-    return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new">${t.newItem}</button><button data-panel="sheet">${t.link}</button></div></div>
-      ${featureHelp(t.goodsHelp,t.goodsHelpText)}${sheet}${product}
+    return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new" data-guide-anchor="add">${t.newItem}</button><button data-panel="sheet" data-guide-anchor="import">${t.link}</button></div></div>
+      ${sheet}${product}
       ${state.importName?`<p class="muted">${esc(state.importName)}</p>`:""}
       ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}${items.length?`${searchBar()}<div data-catalog></div>`:`<p class="panel">${t.emptyGoods}</p>`}`;
   }
 
-  function emptyTab(title,message,help) {
-    return `<h2>${title}</h2>${help}<div class="panel"><p>${message}</p><button data-tab="goods">${words().goods}</button></div>`;
+  function emptyTab(title,message,preview="") {
+    return `<h2>${title}</h2>${preview}<div class="panel"><p>${message}</p><button data-tab="goods">${words().goods}</button></div>`;
   }
 
   function stock() {
     const t=words();
-    if (!items.length) return emptyTab(t.stock,t.emptyStock,featureHelp(t.stockHelp,t.stockHelpText));
+    if (!items.length) {
+      const preview=guideIndex===2 ? `<div class="actions"><button type="button" data-guide-anchor="stock" disabled>${t.dailyUpload}</button></div>` : "";
+      return emptyTab(t.stock,t.emptyStock,preview);
+    }
     const item=items.find(product=>product.id===state.item);
     const daily=state.panel==="daily" ? `<form class="panel" data-daily-form><p class="muted">${t.dailyHelp}</p>
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
@@ -491,18 +491,24 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <div class="metric warm"><span>${t.pending}</span><strong class="result">${fmt(incoming(item))}</strong></div></div>
       <button class="primary">${t.update}</button><p class="message" role="status" data-stock-message>${state.stockMessage?t[state.stockMessage]:""}</p></form>`:"";
     return `<div class="row"><h2>${t.stock}</h2><div class="actions">
-      <button data-panel="daily">${t.dailyUpload}</button></div></div>
-      ${featureHelp(t.stockHelp,t.stockHelpText)}<p class="muted">${t.choose}</p>${daily}${state.dailyMessage?`<p class="message" role="status">${esc(state.dailyMessage)}</p>`:""}${searchBar()}${edit}<div data-catalog></div>`;
+      <button data-panel="daily" data-guide-anchor="stock">${t.dailyUpload}</button></div></div>
+      <p class="muted">${t.choose}</p>${daily}${state.dailyMessage?`<p class="message" role="status">${esc(state.dailyMessage)}</p>`:""}${searchBar()}${edit}<div data-catalog></div>`;
   }
 
   function profit() {
     const t=words();
-    if (!items.length) return emptyTab(t.profit,t.emptyProfit,featureHelp(t.profitHelp,t.profitHelpText));
+    if (!items.length) {
+      const preview=guideIndex===3 ? `<div class="metrics" data-guide-anchor="profit">
+        <div class="metric"><span>${t.gross}</span><strong>—</strong></div>
+        <div class="metric warm"><span>${t.damageLoss}</span><strong>—</strong></div>
+        <div class="metric"><span>${t.result}</span><strong>—</strong></div></div>` : "";
+      return emptyTab(t.profit,t.emptyProfit,preview);
+    }
     const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+recordedLoss(item),summary[2]+(item.damaged??0)],[0,0,0]);
     const hasMissing=items.some(hasMissingAmounts);
     const examples=mode!=="demo" || state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
       ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
-    return `<h2>${t.profit}</h2>${featureHelp(t.profitHelp,t.profitHelpText)}<p class="muted">${t.period}</p><div class="metrics">
+    return `<h2>${t.profit}</h2><p class="muted">${t.period}</p><div class="metrics" data-guide-anchor="profit">
       <div class="metric"><span>${t.gross}</span><strong>${currency(totals[0])}</strong></div>
       <div class="metric warm" data-damage-loss><span>${t.damageLoss}</span><strong>${currency(totals[1])}</strong><span>${t.damaged}: ${fmt(totals[2])}</span></div>
       <div class="metric" data-actual-profit><span>${t.result}</span><strong>${currency(totals[0]-totals[1]-state.otherCosts)}</strong></div>
@@ -578,21 +584,96 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
         best[candidate.type]={item,...candidate};
       }
     }
-    return `<h2>${t.advice}</h2>${featureHelp(t.adviceHelp,t.adviceHelpText)}<div class="recommendations">${Object.entries(best).map(([type,entry])=>
+    return `<h2>${t.advice}</h2><div class="recommendations" data-guide-anchor="advice">${Object.entries(best).map(([type,entry])=>
       `<section class="recommendation ${type}"><h3>${t[type]}</h3>${entry?
         `<div><button class="product" data-item="${esc(entry.item.id)}">${esc(productLabel(entry.item))}</button><p>${esc(entry.detail)}</p></div>`:
         `<p class="muted">${t.noAction}</p>`}</section>`).join("")}</div>`;
   }
+
+  const guideKey="shop-goods.first-visit-guide.v1";
+  const themeKey="shop-goods.theme";
+  const guideSteps=[
+    {tab:"goods",anchor:"add",copy:"guideAdd"},
+    {tab:"goods",anchor:"import",copy:"guideImport"},
+    {tab:"stock",anchor:"stock",copy:"guideStock"},
+    {tab:"profit",anchor:"profit",copy:"guideProfit"},
+    {tab:"advice",anchor:"advice",copy:"guideAdvice"}
+  ];
+  function preference(key,value) {
+    try {
+      if (value===undefined) return localStorage.getItem(key);
+      localStorage.setItem(key,value);
+    } catch {
+      // Preference changes still work for the current page.
+    }
+  }
+  let theme=preference(themeKey);
+  if (theme!=="light" && theme!=="dark") theme=null;
+  const darkSystem=document.defaultView?.matchMedia("(prefers-color-scheme: dark)");
+  let guideIndex=!preference(guideKey) && !preference(storageKey("shop")) &&
+    !preference(storageKey("demo")) && !preference("shop-goods.inventory.v1") ? 0 : -1;
+  if (!preference(guideKey)) preference(guideKey,"1");
+
+  function applyTheme() {
+    if (document.documentElement) document.documentElement.dataset.theme=theme??"";
+    const active=theme??(darkSystem?.matches?"dark":"light");
+    for (const value of ["light","dark"]) {
+      app.querySelector(`[data-theme-choice="${value}"]`)?.setAttribute("aria-pressed",String(active===value));
+    }
+  }
+
+  function guideMarkup(t) {
+    const step=guideSteps[guideIndex];
+    if (!step || mode!=="shop" || step.tab!==state.tab) return "";
+    return `<span class="guide-dot" data-guide-dot aria-hidden="true"></span>
+      <div class="guide-tip" data-guide-tip role="region" aria-label="${t.guide}">
+        <p aria-live="polite">${t[step.copy]}</p>
+        <div class="actions"><button type="button" data-guide-action="skip">${t.guideSkip}</button>
+          <button type="button" class="primary" data-guide-action="next">${guideIndex===guideSteps.length-1?t.guideDone:t.guideNext}</button></div>
+      </div>`;
+  }
+
+  function positionGuide(reveal=false) {
+    const tip=app.querySelector("[data-guide-tip]");
+    if (!tip) return;
+    const anchor=app.querySelector(`[data-guide-anchor="${guideSteps[guideIndex].anchor}"]`);
+    const dot=app.querySelector("[data-guide-dot]");
+    if (!anchor || !dot) return;
+    const rect=anchor.getBoundingClientRect();
+    const {clientWidth:width,clientHeight:height}=document.documentElement;
+    if (reveal && (rect.top<12 || rect.top>height-75)) {
+      anchor.scrollIntoView({block:"center"});
+      positionGuide();
+      return;
+    }
+    const visible=rect.top<height && rect.bottom>0;
+    tip.style.visibility=dot.style.visibility=visible?"visible":"hidden";
+    const box=tip.getBoundingClientRect();
+    const x=Math.max(12,Math.min(width-12,rect.left+Math.min(rect.width/2,90)));
+    const below=rect.bottom+13;
+    const placeBelow=below+box.height<=height-12 || rect.top-box.height-13<12;
+    const y=placeBelow?below:rect.top-box.height-13;
+    tip.style.left=`${Math.max(12,Math.min(width-box.width-12,x-box.width/2))}px`;
+    tip.style.top=`${Math.max(12,Math.min(height-box.height-12,y))}px`;
+    dot.style.left=`${x}px`;
+    dot.style.top=`${placeBelow?rect.bottom:rect.top}px`;
+  }
+
+  document.defaultView?.addEventListener("resize",()=>positionGuide());
+  document.defaultView?.addEventListener("scroll",()=>positionGuide(),{passive:true});
+  darkSystem?.addEventListener("change",applyTheme);
 
   function render() {
     rollStockDay();
     const t=words();
     root.lang=lang;
     app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${mode==="demo"?t.demoMode:t.myShop}</p></div>
-      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
+      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<div class="appearance" role="group" aria-label="${t.appearance}"><button type="button" data-theme-choice="light">${t.light}</button><button type="button" data-theme-choice="dark">${t.dark}</button></div><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
       <nav aria-label="Shop Goods">${tabs.map(tab=>`<button data-tab="${tab}" aria-pressed="${state.tab===tab}">${t[tab]}</button>`).join("")}</nav></header>
-      <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>`;
+      <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>${guideMarkup(t)}`;
     renderTable();
+    applyTheme();
+    positionGuide();
   }
 
   app.addEventListener("input",event=>{
@@ -609,20 +690,40 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   app.addEventListener("click",event=>{
     const button=event.target.closest("button");
     if (!button || button.type==="submit" && button.form) return;
+    if (button.dataset.themeChoice) {
+      theme=button.dataset.themeChoice;
+      preference(themeKey,theme);
+      applyTheme();
+      return;
+    }
+    if (button.dataset.guideAction) {
+      const next=button.dataset.guideAction==="next"?guideSteps[guideIndex+1]:null;
+      guideIndex=next?guideIndex+1:-1;
+      if (next) state.tab=next.tab;
+      render();
+      positionGuide(true);
+      app.querySelector(next?'[data-guide-action="next"]':`nav [data-tab="${state.tab}"]`)?.focus({preventScroll:true});
+      return;
+    }
     if (button.dataset.mode) {
       if (switchInventory(button.dataset.mode)) {
+        guideIndex=-1;
         render();
         app.querySelector(mode==="demo"?'[data-mode="shop"]':'[data-panel="sheet"]')?.focus();
       }
       return;
     }
     if (button.dataset.lang) {lang=button.dataset.lang;state.message="";}
-    if (button.dataset.tab) {state.tab=button.dataset.tab;state.stockMessage="";}
+    if (button.dataset.tab) {
+      if (button.dataset.tab!==state.tab) guideIndex=-1;
+      state.tab=button.dataset.tab;
+      state.stockMessage="";
+    }
     if (button.dataset.panel) {
       state.panel=state.panel===button.dataset.panel?"":button.dataset.panel;
       if (state.panel==="daily") state.dailyMessage="";
     }
-    if (button.dataset.item) {state.item=button.dataset.item;state.tab="stock";state.stockMessage="";}
+    if (button.dataset.item) {guideIndex=-1;state.item=button.dataset.item;state.tab="stock";state.stockMessage="";}
     render();
     const keep=button.dataset.lang?`[data-lang="${button.dataset.lang}"]`:button.dataset.tab?`[data-tab="${button.dataset.tab}"]`:button.dataset.panel?`[data-panel="${button.dataset.panel}"]`: "";
     if (keep) app.querySelector(keep)?.focus();
