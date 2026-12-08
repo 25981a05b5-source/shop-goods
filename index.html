@@ -47,6 +47,7 @@
     #shop-stock-catalog .search.single {grid-template-columns:1fr}
     #shop-stock-catalog input,#shop-stock-catalog label select {width:100%}
     #shop-stock-catalog .panel {background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:12px}
+    #shop-stock-catalog .import-demo {border-top:1px solid var(--border);padding-top:12px;margin-top:10px;justify-content:flex-start}
     #shop-stock-catalog .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-block:10px}
     #shop-stock-catalog label {display:grid;gap:4px;align-content:start;font-weight:600}
     #shop-stock-catalog .table {background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-block:7px 10px}
@@ -108,7 +109,8 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       lead:"Supplier lead time (days)", expired:(count)=>`Expired stock: ${count} units should be removed.`,
       showAll:(n)=>`Show all ${n} items that are fine`, fewer:"Show fewer",
       goods:"Add Goods", stock:"Stock Updates", profit:"Profit & Loss", advice:"Recommendations", myShop:"Your shop",
-      demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Try demo data", returnShop:"Back to my shop",
+      demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Add demo data", returnShop:"Back to my shop",
+      demoImportNote:"Explore 240 sample products in a separate demo.",
       emptyGoods:"Your inventory is empty. Add a product manually or import an Excel workbook.",
       emptyStock:"Add a product before recording sales, receipts, or damaged units.",
       emptyProfit:"Add products and record sales to see profit and loss.",
@@ -150,7 +152,8 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       lead:"सप्लायर से माल आने के दिन", expired:(count)=>`एक्सपायर हो चुका माल: ${count} इकाइयाँ हटाएँ।`,
       showAll:(n)=>`ठीक चल रहे सभी ${n} सामान दिखाएँ`, fewer:"कम दिखाएँ",
       goods:"सामान जोड़ें", stock:"स्टॉक अपडेट", profit:"मुनाफ़ा और घाटा", advice:"खरीद की सलाह", myShop:"आपकी दुकान",
-      demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा आज़माएँ", returnShop:"मेरी दुकान पर लौटें",
+      demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा जोड़ें", returnShop:"मेरी दुकान पर लौटें",
+      demoImportNote:"अलग डेमो में 240 नमूना उत्पाद देखें।",
       emptyGoods:"आपकी स्टॉक सूची खाली है। सामान जोड़ें या Excel फ़ाइल आयात करें।",
       emptyStock:"बिक्री, प्राप्त माल या खराब इकाइयाँ दर्ज करने से पहले सामान जोड़ें।",
       emptyProfit:"मुनाफ़ा और घाटा देखने के लिए सामान जोड़ें और बिक्री दर्ज करें।",
@@ -410,10 +413,11 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
 
   function goods() {
     const t=words();
-    const sheet=state.panel==="sheet" ? `<form class="panel" data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
+    const sheet=state.panel==="sheet" ? `<div class="panel"><form data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
       <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.importAction}</button>
-      <p class="message" data-import-status role="status"></p></form>` : "";
+      <p class="message" data-import-status role="status"></p></form>
+      ${mode==="shop"?`<div class="row import-demo"><button type="button" data-mode="demo" ${state.pending?"disabled":""}>${t.tryDemo}</button><p class="muted">${t.demoImportNote}</p></div>`:""}</div>` : "";
     const product=state.panel==="new" ? `<form class="panel" data-new-form><div class="form-grid">
       <label>${t.name}<input name="name" maxlength="70" required></label><label>${t.brand}<input name="brand" maxlength="50"></label>
       <label>${t.size}<input name="size" maxlength="30" required></label><label>${t.category}<select name="category">${allCategories().map(id=>`<option value="${esc(id)}">${esc(categoryLabel(t,id))}</option>`).join("")}</select></label>
@@ -526,7 +530,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const t=words();
     root.lang=lang;
     app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${mode==="demo"?t.demoMode:t.myShop}</p></div>
-      <div class="actions"><button data-mode="${mode==="demo"?"shop":"demo"}" ${state.pending?"disabled":""}>${mode==="demo"?t.returnShop:t.tryDemo}</button><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
+      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
       <nav aria-label="Shop Goods">${tabs.map(tab=>`<button data-tab="${tab}" aria-pressed="${state.tab===tab}">${t[tab]}</button>`).join("")}</nav></header>
       <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>`;
     renderTable();
@@ -557,7 +561,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     if (button.dataset.mode) {
       if (switchInventory(button.dataset.mode)) {
         render();
-        app.querySelector("[data-mode]")?.focus();
+        app.querySelector(mode==="demo"?'[data-mode="shop"]':'[data-panel="sheet"]')?.focus();
       }
       return;
     }
