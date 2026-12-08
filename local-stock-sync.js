@@ -31,7 +31,7 @@ function createLocalStockSync(browser, {snapshot, canRead, apply, notify, valida
 
   function fileVersion(file, id) {
     if (file.size>5*1024*1024) throw new Error("size");
-    return {id,name:file.name,version:`${file.lastModified}:${file.size}`};
+    return {id,name:file.name,version:`calendar-v2:${file.lastModified}:${file.size}`};
   }
 
   function reportError(error) {

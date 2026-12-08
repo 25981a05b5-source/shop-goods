@@ -1,16 +1,34 @@
 "use strict";
 
 function workbookRows(buffer,sheetName) {
-  const workbook = XLSX.read(buffer, {type:"array",cellDates:true,sheetRows:5100});
+  const workbook = XLSX.read(buffer, {type:"array",cellDates:false,sheetRows:5100});
   const sheet = workbook.Sheets[sheetName] || workbook.Sheets[workbook.SheetNames[0]];
-  return sheet ? XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:null}) : [];
+  return {
+    rows:sheet ? XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:null}) : [],
+    date1904:workbook.Workbook?.WBProps?.date1904===true
+  };
 }
 
 const cellText = value => String(value ?? "").trim();
 const normalizeHeader = value => cellText(value).toLowerCase();
 
+function calendarDate(value,date1904) {
+  let date=cellText(value);
+  if (typeof value==="number") {
+    // Excel stores the calendar day as a serial number, with time in the fractional part.
+    const parts=Number.isFinite(value) && XLSX.SSF.parse_date_code(Math.floor(value),{date1904});
+    if (!parts) return null;
+    const pad=(number,width)=>String(number).padStart(width,"0");
+    date=`${pad(parts.y,4)}-${pad(parts.m,2)}-${pad(parts.d,2)}`;
+  }
+  if (!date) return "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const utc=Date.parse(date);
+  return Number.isFinite(utc) && new Date(utc).toISOString().slice(0,10)===date ? date : null;
+}
+
 function readInventory(buffer) {
-  const rows = workbookRows(buffer,"Inventory");
+  const {rows,date1904} = workbookRows(buffer,"Inventory");
   const required = ["product id","product","pack size","stock units"];
   const headersAt = rows.findIndex(row => {
     const headers = row.map(normalizeHeader);
@@ -35,15 +53,10 @@ function readInventory(buffer) {
     };
     const cost = readPrice("cost (inr)");
     const price = readPrice("price (inr)");
-    const expiryCell = get("expiry date");
-    const expiry = expiryCell instanceof Date && Number.isFinite(expiryCell.getTime())
-      ? expiryCell.toISOString().slice(0,10) : value("expiry date");
-    const parsed = new Date(expiry);
-    const dateOk = !expiry || /^\d{4}-\d{2}-\d{2}$/.test(expiry) &&
-      Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0,10) === expiry;
+    const expiry = calendarDate(get("expiry date"),date1904);
     const key = sku.toUpperCase();
     if (!/^[A-Z0-9_-]{1,70}$/i.test(sku) || ids.has(key) || !name || !size ||
-        !Number.isFinite(stock) || stock < 0 || !dateOk ||
+        !Number.isFinite(stock) || stock < 0 || expiry===null ||
         [cost,price].some(number => number !== null && (!Number.isFinite(number) || number < 0))) {
       const error = new Error("row");
       error.row = headersAt+offset+2;
@@ -69,7 +82,7 @@ const dailyColumns = {
 };
 
 function readDailyStock(buffer,today) {
-  const rows=workbookRows(buffer,"Daily stock");
+  const {rows,date1904}=workbookRows(buffer,"Daily stock");
   const headersAt=rows.findIndex(row=>row.some(cell=>normalizeHeader(cell)==="product id"));
   if (headersAt<0) throw new Error("dailyHeaders");
   const headers=rows[headersAt].map(normalizeHeader);
@@ -93,9 +106,8 @@ function readDailyStock(buffer,today) {
       change[field]=total;
     }
     if (!Object.keys(change).length) continue;
-    const date=row[dateAt];
-    const dateText=date instanceof Date && Number.isFinite(date.getTime())?date.toISOString().slice(0,10):cellText(date);
-    if (dateText && dateText!==today) throw Object.assign(new Error("dailyDate"),{row:sheetRow});
+    const date=calendarDate(row[dateAt],date1904);
+    if (date===null || date && date!==today) throw Object.assign(new Error("dailyDate"),{row:sheetRow});
     entries.push({id:cellText(row[idAt]).toUpperCase(),row:sheetRow,change});
   }
   if (!entries.length) throw new Error("empty");
