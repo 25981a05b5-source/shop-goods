@@ -28,6 +28,10 @@ Demand is estimated per variant. Built-in demo products use a 15-day daily sales
 
 Recommendations are advisory. They leave inventory prices and purchase orders unchanged.
 
+## Quick tour
+
+First-time visitors see a short guide to the four tabs before entering inventory. Close it when you are ready, or use **Quick tour** in the header to open it again. The guide follows the current language and leaves your inventory as it is.
+
 ## Try the demo
 
 Judges can open **Add Goods**, select **Import spreadsheet**, and then select **Add demo data**. Opening the import panel leaves your shop inventory as it is. Selecting the demo button opens 240 sample products with stock, sales, and reorder examples in a separate demo. The Excel workbook form is a separate action. Select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
