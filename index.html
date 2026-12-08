@@ -46,7 +46,10 @@
     #shop-stock-catalog .search.single {grid-template-columns:1fr}
     #shop-stock-catalog input,#shop-stock-catalog label select {width:100%}
     #shop-stock-catalog .panel {background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:12px}
-    #shop-stock-catalog .appearance {display:flex;gap:4px}
+    #shop-stock-catalog .shop-meta {display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap}
+    #shop-stock-catalog .appearance {display:flex;gap:2px}
+    #shop-stock-catalog .appearance button {display:grid;place-items:center;width:28px;min-height:28px;padding:0;border-color:transparent;background:transparent;color:var(--muted);font:19px/1 "Segoe UI Symbol",system-ui,sans-serif}
+    #shop-stock-catalog .appearance button[aria-pressed="true"] {color:var(--accent)}
     #shop-stock-catalog .guide-tip,#shop-stock-catalog .guide-dot {position:fixed;z-index:5;visibility:hidden}
     #shop-stock-catalog .guide-tip {width:min(18rem,calc(100vw - 24px));padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 22px #0003}
     #shop-stock-catalog .guide-tip .actions {justify-content:flex-end;margin-top:9px}
@@ -667,8 +670,12 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     rollStockDay();
     const t=words();
     root.lang=lang;
-    app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${mode==="demo"?t.demoMode:t.myShop}</p></div>
-      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<div class="appearance" role="group" aria-label="${t.appearance}"><button type="button" data-theme-choice="light">${t.light}</button><button type="button" data-theme-choice="dark">${t.dark}</button></div><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
+    app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><div class="shop-meta"><p class="muted">${mode==="demo"?t.demoMode:t.myShop}</p>
+      <div class="appearance" role="group" aria-label="${t.appearance}">
+        <button type="button" data-theme-choice="light" aria-label="${t.light}" title="${t.light}"><span aria-hidden="true">☼</span></button>
+        <button type="button" data-theme-choice="dark" aria-label="${t.dark}" title="${t.dark}"><span aria-hidden="true">☾</span></button>
+      </div></div></div>
+      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
       <nav aria-label="Shop Goods">${tabs.map(tab=>`<button data-tab="${tab}" aria-pressed="${state.tab===tab}">${t[tab]}</button>`).join("")}</nav></header>
       <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>${guideMarkup(t)}`;
     renderTable();
