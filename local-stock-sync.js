@@ -1,6 +1,6 @@
 "use strict";
 
-function createLocalStockSync(browser, {snapshot, canRead, apply, notify}) {
+function createLocalStockSync(browser, {snapshot, canRead, apply, notify, validate=()=>{}}) {
   const supported=typeof browser?.showOpenFilePicker==="function";
   const connectionSlot="connected-workbook";
   const readMode={mode:"read"};
@@ -29,34 +29,42 @@ function createLocalStockSync(browser, {snapshot, canRead, apply, notify}) {
     }));
   }
 
-  async function check({interactive=false,force=false}={}) {
-    if (!connection || active || !canRead() || !interactive && browser.document.hidden) return;
+  function fileVersion(file, id) {
+    if (file.size>5*1024*1024) throw new Error("size");
+    return {id,name:file.name,version:`${file.lastModified}:${file.size}`};
+  }
+
+  function reportError(error) {
+    report(error.name==="NotAllowedError"?"syncPermission":
+      error.name==="NotFoundError"?"syncMissing":
+      ["headers","row","size","empty"].includes(error.message)?"syncInvalid":"syncRetry");
+  }
+
+  async function check({allow=false,force=false}={}) {
+    if (!connection || active || !canRead() || !force && browser.document.hidden) return;
     const current=connection;
     active=true;
     try {
-      const permission=interactive
+      const permission=allow
         ? await current.handle.requestPermission(readMode)
         : await current.handle.queryPermission(readMode);
       if (permission!=="granted") { report("syncPermission"); return; }
       const file=await current.handle.getFile();
-      if (file.size>5*1024*1024) throw new Error("size");
+      const version=fileVersion(file,current.id);
       const prior=snapshot();
-      const version=`${file.lastModified}:${file.size}`;
-      if (force || prior?.id!==current.id || prior.version!==version) {
+      if (force || prior?.id!==current.id || prior.version!==version.version) {
         const buffer=await file.arrayBuffer();
         if (current!==connection || !canRead()) return;
         if (current.remembered) {
           const saved=await connectedWorkbook("get");
           if (saved?.id!==current.id || !canRead()) return;
         }
-        await apply(buffer,{id:current.id,name:file.name,version},force);
+        await apply(buffer,version,force);
       }
-      report(current.remembered?(interactive?"syncChecked":"syncActive"):"syncSession");
+      report(current.remembered?(force?"syncChecked":"syncActive"):"syncSession");
     } catch (error) {
       if (current!==connection) return;
-      report(error.name==="NotAllowedError"?"syncPermission":
-        error.name==="NotFoundError"?"syncMissing":
-        ["headers","row","size","empty"].includes(error.message)?"syncInvalid":"syncRetry");
+      reportError(error);
     } finally {
       active=false;
     }
@@ -71,19 +79,34 @@ function createLocalStockSync(browser, {snapshot, canRead, apply, notify}) {
         excludeAcceptAllOption:true
       });
       if (!handle) return;
-      connection={handle,id:browser.crypto.randomUUID(),remembered:true};
+      const same=connection && (handle===connection.handle || await handle.isSameEntry?.(connection.handle));
+      const selected={handle,id:same?connection.id:browser.crypto.randomUUID(),remembered:true};
       try {
-        await connectedWorkbook("put",connection);
-      } catch {
-        connection.remembered=false;
+        const file=await handle.getFile();
+        const version=fileVersion(file,selected.id);
+        const buffer=await file.arrayBuffer();
+        if (!canRead()) return;
+        validate(buffer);
+        try {
+          await connectedWorkbook("put",selected);
+        } catch {
+          if (connection?.remembered) {
+            report("syncLinkError");
+            return;
+          }
+          selected.remembered=false;
+        }
+        connection=selected;
+        if (canRead()) await apply(buffer,version);
+        report(connection.remembered?"syncActive":"syncSession");
+      } catch (error) {
+        reportError(error);
       }
     } catch (error) {
       if (error.name!=="AbortError") report("syncPickerError");
-      return;
     } finally {
       active=false;
     }
-    await check();
   }
 
   async function disconnect() {
@@ -114,7 +137,7 @@ function createLocalStockSync(browser, {snapshot, canRead, apply, notify}) {
   }
 
   return {supported,start,choose,disconnect,
-    checkNow:()=>check({interactive:true,force:true}),
+    checkNow:()=>check({force:true}),allowAccess:()=>check({allow:true,force:true}),
     get status(){return latest;},
     get connected(){return Boolean(connection);}
   };
