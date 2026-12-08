@@ -155,6 +155,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       dailyRow:(row)=>`Row ${row} has an unknown or duplicate product ID, an invalid quantity, or more units sold and damaged than available.`,
       dailyDate:(row)=>`Row ${row} is dated for a different day. Upload today's totals.`,
       gross:"Profit on recorded sales", spoilage:"Spoilage cost", result:"Actual profit", cost:"Buy price", price:"Sell price",
+      earningsReport:"Download six-month report", earningsReportError:"Could not download the earnings report.",
       period:"Last 7 days, including today", otherCosts:"Other expenses in this period (₹)", applyCosts:"Update profit",
       profitNote:"Sales revenue minus the cost of goods sold, spoilage, and entered expenses.",
       missingPrices:"Sales and losses with missing prices are excluded from the totals.",
@@ -210,6 +211,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       dailyRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, मात्रा या उपलब्ध स्टॉक जाँचें।`,
       dailyDate:(row)=>`पंक्ति ${row} की तारीख आज की नहीं है। आज की कुल मात्रा अपलोड करें।`,
       gross:"दर्ज बिक्री पर मुनाफ़ा", spoilage:"खराब माल की लागत", result:"असल मुनाफ़ा", cost:"खरीद दाम", price:"बिक्री दाम",
+      earningsReport:"छह महीने की रिपोर्ट डाउनलोड करें", earningsReportError:"कमाई की रिपोर्ट डाउनलोड नहीं हो सकी।",
       period:"आज समेत पिछले 7 दिन", otherCosts:"इस अवधि के दूसरे खर्च (₹)", applyCosts:"मुनाफ़ा अपडेट करें",
       profitNote:"बिक्री की रकम से बिके और खराब हुए माल की लागत और दर्ज खर्च घटाए गए हैं।",
       missingPrices:"जिन बिक्री या नुकसान के दाम उपलब्ध नहीं हैं, उन्हें कुल में शामिल नहीं किया गया है।",
@@ -362,14 +364,18 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     hasCost(item) && Number.isFinite(item.price) ? units*(item.price-item.cost) : null;
   // Older saved records only have quantities. Capture the best available margin before changing prices.
   const historicalMargins = (item) => item.marginHistory ?? item.history.slice(0,6).map(units=>saleMargin(item,units));
-  const recordedMargin = (item) => historicalMargins(item).reduce((sum,margin)=>sum+(margin??0),0)+(saleMargin(item,item.sold)??0);
+  const recordedMargin = (item) => historicalMargins(item).slice(0,6).reduce((sum,margin)=>sum+(margin??0),0)+(saleMargin(item,item.sold)??0);
   const lossAtCost = (item,quantity) => !quantity ? 0 : hasCost(item) ? quantity*item.cost : null;
   const spoilageLoss = (item) => Object.hasOwn(item,"spoilageLoss") ? item.spoilageLoss : lossAtCost(item,item.spoilage);
-  const recentDamage = (item) => (item.damageHistory??[]).filter(entry=>daysFromToday(entry.day)>=-6);
+  const recentDamage = (item,days=6) => (item.damageHistory??[]).filter(entry=>daysFromToday(entry.day)>=-days);
   const damageCost = (item) => (lossAtCost(item,item.damaged)??0)+recentDamage(item).reduce((sum,entry)=>sum+(entry.loss??0),0);
   const recordedLoss = (item) => (spoilageLoss(item)??0)+damageCost(item);
-  const hasMissingAmounts = (item) => saleMargin(item,item.sold)===null || historicalMargins(item).includes(null) ||
-    spoilageLoss(item)===null || lossAtCost(item,item.damaged)===null || recentDamage(item).some(entry=>entry.loss===null);
+  function hasMissingAmounts(item) {
+    const margins=historicalMargins(item);
+    return saleMargin(item,item.sold)===null ||
+      item.history.slice(0,6).some((units,index)=>units>0 && !Number.isFinite(margins[index])) ||
+      spoilageLoss(item)===null || lossAtCost(item,item.damaged)===null || recentDamage(item).some(entry=>entry.loss===null);
+  }
 
   function updatePrices(item,cost,price) {
     if (item.cost===cost && item.price===price) return;
@@ -383,20 +389,24 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
   function rollStockDay() {
     const elapsed=-daysFromToday(state.day);
     if (!(elapsed>0)) return;
+    // Sales and margins share the same day offsets. Store gaps only when older records follow.
+    const shiftHistory=(current,previous)=>{
+      if (elapsed>salesHistoryDays) return [];
+      const records=[...Array(elapsed-1).fill(null),current,...previous].slice(0,salesHistoryDays);
+      while (records.length && records.at(-1)===null) records.pop();
+      return records;
+    };
     for (const item of items) {
-      const history=recentDamage(item);
-      if (item.damaged>0 && elapsed<=6) {
-        history.unshift({day:state.day,loss:lossAtCost(item,item.damaged)});
+      const history=recentDamage(item,salesHistoryDays);
+      if (item.damaged>0 && elapsed<=salesHistoryDays) {
+        history.unshift({day:state.day,units:item.damaged,loss:lossAtCost(item,item.damaged)});
       }
       item.opening=available(item);
       delete item.stockAdjustment;
       item.incoming=incoming(item);
-      item.marginHistory=[...Array(Math.min(6,elapsed-1)).fill(0),saleMargin(item,item.sold),...historicalMargins(item)].slice(0,6);
-      const sales=elapsed<=salesHistoryDays
-        ? [...Array(elapsed-1).fill(null),item.sold,...item.history].slice(0,salesHistoryDays)
-        : [];
-      while (sales.length && sales.at(-1)===null) sales.pop();
-      item.history=sales;
+      item.marginHistory=shiftHistory(item.sold===null?null:saleMargin(item,item.sold),historicalMargins(item));
+      item.history=shiftHistory(item.sold,item.history);
+      item.reportMarginDays=Math.min(salesHistoryDays,elapsed+(item.reportMarginDays??0));
       item.damageHistory=history;
       item.sold=null;
       item.received=0;
@@ -517,7 +527,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const hasMissing=items.some(hasMissingAmounts);
     const examples=mode!=="demo" || state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
       ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
-    return `<h2>${t.profit}</h2><p class="muted">${t.period}</p><div class="metrics" data-guide-anchor="profit">
+    return `<div class="row"><h2>${t.profit}</h2><button type="button" data-earnings-report>${t.earningsReport}</button></div>
+      <p data-earnings-report-status class="message" role="status" hidden></p><p class="muted">${t.period}</p><div class="metrics" data-guide-anchor="profit">
       <div class="metric"><span>${t.gross}</span><strong>${currency(totals[0])}</strong></div>
       <div class="metric warm" data-damage-loss><span>${t.damageLoss}</span><strong>${currency(totals[1])}</strong><span>${t.damaged}: ${fmt(totals[2])}</span></div>
       <div class="metric" data-actual-profit><span>${t.result}</span><strong>${currency(totals[0]-totals[1]-state.otherCosts)}</strong></div>
@@ -525,6 +536,95 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <form class="panel" data-profit-form><div class="form-grid"><label>${t.otherCosts}<input type="number" min="0" step="0.01" name="expenses" value="${state.otherCosts}" required></label></div><button>${t.applyCosts}</button></form>
       <div class="table"><table><thead><tr><th>${t.name}</th><th>${t.cost}</th><th>${t.price}</th><th>${t.gross}</th></tr></thead><tbody>
       ${examples.map(item=>`<tr><td>${esc(productLabel(item))}</td><td>${item.cost==null?"—":currency(item.cost)}</td><td>${item.price==null?"—":currency(item.price)}</td><td class="result">${currency(recordedMargin(item))}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+
+  function downloadEarningsReport() {
+    rollStockDay();
+    const days=Array.from({length:salesHistoryDays+1},(_,index)=>isoDay(-index));
+    const daily=new Map();
+    const detail=[];
+    const losses=[];
+    const totals=()=>({units:0,margin:0,damage:0,net:0,missing:0,estimated:0,lossDays:0,loss:0});
+    const overall=totals();
+
+    function add(t,units,margin,damage,net,missing,estimated) {
+      t.units+=units??0;
+      t.margin+=margin??0;
+      t.damage+=damage??0;
+      t.net+=net??0;
+      t.missing+=Number(missing);
+      t.estimated+=Number(estimated);
+      if (!missing && !estimated && net<0) {
+        t.lossDays++;
+        t.loss-=net;
+      }
+    }
+
+    const round=value=>value==null?null:Math.round(value*100)/100;
+    for (const item of items) {
+      const product=[item.sku||item.id,item.name,item.brand,item.size];
+      const damageByDay=new Map(recentDamage(item,salesHistoryDays).map(entry=>[entry.day,entry]));
+      const margins=historicalMargins(item);
+      const productTotals=totals();
+      days.forEach((day,offset)=>{
+        const units=offset===0?item.sold:item.history[offset-1];
+        const damage=offset===0
+          ? item.damaged>0?{units:item.damaged,loss:lossAtCost(item,item.damaged)}:null
+          : damageByDay.get(day);
+        if (!Number.isFinite(units) && !damage) return;
+        const margin=Number.isFinite(units)
+          ? offset===0?saleMargin(item,units):units===0?0:margins[offset-1]??null
+          : null;
+        const loss=damage?.loss??null;
+        const missing=units>0 && margin===null || Boolean(damage && loss===null);
+        const estimated=offset>(item.reportMarginDays??0) && units>0 && margin!==null;
+        const net=margin===null && loss===null?null:(margin??0)-(loss??0);
+        const dayTotals=daily.get(day)??totals();
+        for (const total of [dayTotals,productTotals,overall]) add(total,units,margin,loss,net,missing,estimated);
+        daily.set(day,dayTotals);
+        const status=missing && estimated?"Partial; includes legacy estimate":missing?"Partial; missing amounts":estimated?"Legacy estimate":"Recorded";
+        detail.push([day,...product,units??null,round(margin),damage?.units??null,round(loss),round(net),status]);
+      });
+      if (productTotals.damage>0 || productTotals.lossDays>0) {
+        losses.push([...product,round(productTotals.damage),productTotals.lossDays,round(productTotals.loss),
+          round(productTotals.net),productTotals.missing,productTotals.estimated]);
+      }
+    }
+
+    const workbook=XLSX.utils.book_new();
+    function addSheet(name,rows,widths) {
+      const sheet=XLSX.utils.aoa_to_sheet(rows);
+      sheet["!cols"]=widths.map(wch=>({wch}));
+      XLSX.utils.book_append_sheet(workbook,sheet,name);
+    }
+
+    const financialColumns=["Units sold","Sales margin (INR)","Damage loss (INR)","Product result (INR)","Partial records","Legacy estimates"];
+    addSheet("Summary",[
+      ["Shop Goods six-month Earnings report"],
+      ["Inventory",mode==="demo"?"Demo":"Your shop"],
+      ["From",days.at(-1)],["Through",days[0]],["Days with records",daily.size],
+      [],financialColumns,
+      [overall.units,round(overall.margin),round(overall.damage),round(overall.net),overall.missing,overall.estimated],
+      [],["About this report"],
+      ["Product result is recorded sales margin less recorded damage and spoilage costs. Totals sum available amounts."],
+      ["The current Earnings expense entry is a rolling seven-day total. Without dated expense records, it is excluded here."],
+      ["Undated spoilage cannot be assigned to a day and is excluded."],
+      ["Older sales may have no saved margin or only a legacy estimate. Blank values are unavailable or do not apply."],
+      ["Loss-making days use complete recorded amounts. The Goods with losses sheet also lists goods with recorded damage costs."]
+    ],[34,24,23,24,19,19]);
+    addSheet("Daily totals",[["Date",...financialColumns],...days.filter(day=>daily.has(day)).map(day=>{
+      const t=daily.get(day);
+      return [day,t.units,round(t.margin),round(t.damage),round(t.net),t.missing,t.estimated];
+    })],[15,15,21,21,23,19,19]);
+    addSheet("Product details",[
+      ["Date","Product ID","Product","Brand","Pack size","Units sold","Sales margin (INR)",
+        "Damaged units","Damage loss (INR)","Product result (INR)","Amount status"],...detail
+    ],[15,22,27,21,15,15,21,17,21,23,32]);
+    addSheet("Goods with losses",[
+      ["Product ID","Product","Brand","Pack size","Damage loss (INR)","Loss-making days","Loss on those days (INR)",
+        "Product result (INR)","Partial records","Legacy estimates"],...losses
+    ],[22,27,21,15,21,19,25,23,19,19]);
+    XLSX.writeFile(workbook,`Shop-Goods-Earnings-${days[0]}.xlsx`);
   }
 
   function discountPriceText(item,expiryDays) {
@@ -703,6 +803,19 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
   app.addEventListener("click",event=>{
     const button=event.target.closest("button");
     if (!button || button.type==="submit" && button.form) return;
+    if (button.hasAttribute("data-earnings-report")) {
+      const status=app.querySelector("[data-earnings-report-status]");
+      try {
+        downloadEarningsReport();
+        if (status) status.hidden=true;
+      } catch {
+        if (status) {
+          status.textContent=words().earningsReportError;
+          status.hidden=false;
+        }
+      }
+      return;
+    }
     if (button.dataset.themeChoice) {
       theme=button.dataset.themeChoice;
       preference(themeKey,theme);
