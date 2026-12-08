@@ -117,7 +117,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       newHelpText:"Enter the product and pack size, then count how many units are on the shelf. Add buy and sell prices for profit tracking, and an expiry date or supplier lead time when known.",
       sheetHelpText:"Upload an Excel workbook with Product ID, Product, Pack size, and Stock units columns. To practice, choose Add demo data below, then use Back to my shop when you are done.",
       sheetDemoHelpText:"Try importing an Excel workbook here. The first import replaces the built-in demo products. Back to my shop returns to your own inventory.",
-      stockHelpText:"Select a product and save the day’s total sold, received, and damaged units. For several products, download the daily Excel template, fill it in, and upload it. Closing stock carries forward to tomorrow.",
+      stockHelpText:"Select a product and save the day’s total sold, received, and damaged units. Use Upload daily Excel to update several products from your own workbook. Closing stock carries forward to tomorrow.",
       profitHelpText:"See sales margin for the last seven days and how damage and spoilage affect it. Enter your other expenses to see the remaining profit.",
       adviceHelpText:"Buy suggests a restock quantity. Sell at a discount flags stock likely to be left before expiry. Do not buy flags expiry, losses, or poor demand. Choose the product name to see its stock details.",
       emptyGoods:"Your inventory is empty. Add a product manually or import an Excel workbook.",
@@ -143,9 +143,9 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       dayChanged:"A new day has started. Enter today’s totals and save again.",
       damaged:"Units damaged or spoiled today", damageLoss:"Damage and spoilage loss",
       stockError:"Enter valid quantities. Units sold and damaged together can’t exceed available stock.",
-      dailyUpload:"Upload daily Excel", dailyTemplate:"Download daily template",
-      dailyHelp:"Use today's totals per Product ID. Blank quantities keep the existing entry. Re-uploading replaces the entered totals.",
-      dailyDone:(count)=>`${count} product${count==="1"?"":"s"} updated.`, dailyHeaders:"Include Product ID and at least one daily quantity column from the template.",
+      dailyUpload:"Upload daily Excel",
+      dailyHelp:"In your .xlsx file, include Product ID and at least one of these columns: Units sold, Units received, or Damaged or spoiled units. Enter today's totals. Blank cells keep the existing values.",
+      dailyDone:(count)=>`${count} product${count==="1"?"":"s"} updated.`, dailyHeaders:"Include Product ID and at least one column for units sold, received, damaged, or spoiled.",
       dailyRow:(row)=>`Row ${row} has an unknown or duplicate product ID, an invalid quantity, or more units sold and damaged than available.`,
       dailyDate:(row)=>`Row ${row} is dated for a different day. Upload today's totals.`,
       gross:"Profit on recorded sales", spoilage:"Spoilage cost", result:"Actual profit", cost:"Buy price", price:"Sell price",
@@ -174,7 +174,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       newHelpText:"उत्पाद और पैक का साइज़ लिखें, फिर शेल्फ़ पर बची इकाइयाँ दर्ज करें। मुनाफ़ा देखने के लिए खरीद और बिक्री के दाम जोड़ें। पता हो तो एक्सपायरी और डिलीवरी में लगने वाले दिन भी लिखें।",
       sheetHelpText:"Product ID, Product, Pack size और Stock units वाले कॉलम की Excel फ़ाइल अपलोड करें। अभ्यास के लिए नीचे डेमो डेटा जोड़ें चुनें। फिर मेरी दुकान पर लौटें चुनें।",
       sheetDemoHelpText:"यहाँ Excel फ़ाइल आयात करके देखें। पहला आयात डेमो के नमूना उत्पादों को बदलता है। मेरी दुकान पर लौटें से अपना स्टॉक देखें।",
-      stockHelpText:"उत्पाद चुनें और आज बिकी, मिली और खराब इकाइयों की कुल संख्या सेव करें। कई उत्पादों के लिए दैनिक Excel टेम्पलेट डाउनलोड करें, भरें और अपलोड करें। बचा स्टॉक अगले दिन जुड़ता है।",
+      stockHelpText:"उत्पाद चुनें और आज बिकी, मिली और खराब इकाइयों की कुल संख्या सेव करें। कई उत्पादों को अपडेट करने के लिए अपनी दैनिक Excel फ़ाइल अपलोड करें। बचा स्टॉक अगले दिन जुड़ता है।",
       profitHelpText:"पिछले सात दिनों का बिक्री मुनाफ़ा और खराब माल का नुकसान देखें। अन्य खर्च दर्ज करके बचा मुनाफ़ा देखें।",
       adviceHelpText:"खरीदें में सुझाई गई मात्रा दिखती है। छूट पर बेचें में एक्सपायरी से पहले बच सकने वाला स्टॉक दिखता है। न खरीदें में एक्सपायरी, घाटा या कम माँग के संकेत दिखते हैं। स्टॉक विवरण के लिए उत्पाद चुनें।",
       emptyGoods:"आपकी स्टॉक सूची खाली है। सामान जोड़ें या Excel फ़ाइल आयात करें।",
@@ -200,9 +200,9 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       dayChanged:"नया दिन शुरू हो गया है। आज की कुल मात्रा दर्ज करें और दोबारा सेव करें।",
       damaged:"आज खराब या क्षतिग्रस्त इकाइयाँ", damageLoss:"खराब माल का नुकसान",
       stockError:"सही मात्रा लिखें। बिकी और खराब इकाइयों का जोड़ उपलब्ध स्टॉक से अधिक नहीं हो सकता।",
-      dailyUpload:"आज की Excel फ़ाइल अपलोड करें", dailyTemplate:"आज का टेम्पलेट डाउनलोड करें",
-      dailyHelp:"हर उत्पाद आईडी के लिए आज की कुल मात्रा लिखें। खाली मात्रा से मौजूदा एंट्री नहीं बदलेगी। दोबारा अपलोड करने पर मात्रा अपडेट होगी।",
-      dailyDone:(count)=>`${count} उत्पाद अपडेट हुए।`, dailyHeaders:"Product ID और टेम्पलेट से कम से कम एक दैनिक मात्रा का कॉलम जोड़ें।",
+      dailyUpload:"आज की Excel फ़ाइल अपलोड करें",
+      dailyHelp:"अपनी .xlsx फ़ाइल में Product ID और इनमें से कम से कम एक कॉलम रखें: Units sold, Units received या Damaged or spoiled units। आज की कुल मात्रा दर्ज करें। खाली सेल से मौजूदा संख्या नहीं बदलेगी।",
+      dailyDone:(count)=>`${count} उत्पाद अपडेट हुए।`, dailyHeaders:"Product ID और बिक्री, प्राप्ति या खराब इकाइयों का कम से कम एक कॉलम जोड़ें।",
       dailyRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, मात्रा या उपलब्ध स्टॉक जाँचें।`,
       dailyDate:(row)=>`पंक्ति ${row} की तारीख आज की नहीं है। आज की कुल मात्रा अपलोड करें।`,
       gross:"दर्ज बिक्री पर मुनाफ़ा", spoilage:"खराब माल की लागत", result:"असल मुनाफ़ा", cost:"खरीद दाम", price:"बिक्री दाम",
@@ -491,7 +491,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <div class="metric warm"><span>${t.pending}</span><strong class="result">${fmt(incoming(item))}</strong></div></div>
       <button class="primary">${t.update}</button><p class="message" role="status" data-stock-message>${state.stockMessage?t[state.stockMessage]:""}</p></form>`:"";
     return `<div class="row"><h2>${t.stock}</h2><div class="actions">
-      <button data-panel="daily">${t.dailyUpload}</button><button data-daily-template>${t.dailyTemplate}</button></div></div>
+      <button data-panel="daily">${t.dailyUpload}</button></div></div>
       ${featureHelp(t.stockHelp,t.stockHelpText)}<p class="muted">${t.choose}</p>${daily}${state.dailyMessage?`<p class="message" role="status">${esc(state.dailyMessage)}</p>`:""}${searchBar()}${edit}<div data-catalog></div>`;
   }
 
@@ -613,16 +613,6 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       if (switchInventory(button.dataset.mode)) {
         render();
         app.querySelector(mode==="demo"?'[data-mode="shop"]':'[data-panel="sheet"]')?.focus();
-      }
-      return;
-    }
-    if (button.hasAttribute("data-daily-template")) {
-      rollStockDay();
-      try {
-        downloadDailyStock(items,state.day);
-      } catch {
-        state.dailyMessage=words().importError;
-        render();
       }
       return;
     }
