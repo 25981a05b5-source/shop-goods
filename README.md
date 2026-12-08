@@ -13,24 +13,28 @@ Download or clone the repository, then open `index.html` in a modern browser. Ke
 
 | Tab | What you can do |
 | --- | --- |
-| Add Goods | Browse 240 sample products, add items manually, or import an Excel (.xlsx) inventory. |
+| Add Goods | Start with an empty inventory. Add products manually or import an Excel (.xlsx) inventory. |
 | Stock Updates | Edit sales, receipts, damaged units, prices, and expiry, or upload a daily Excel sheet. Sold and damaged units reduce shelf stock. |
 | Profit & Loss | Review recorded sales margins, damage and spoilage losses at buy price, and entered expenses. |
 | Recommendations | Review reorder quantities and see when to wait or hold based on estimated demand, supplier lead time, incoming stock and expiry risk. |
 
 ## How reorder suggestions work
 
-Demand is estimated per variant. The prototype uses a 15-day daily sales average when at least 15 units sold during that period. For slower movers it uses a 60-day average. It compares estimated time to stockout with the supplier's lead time. The estimate counts the unreceived balance of an order when its expected delivery date is today or later and falls before shelf stock is projected to run out. Excess units likely to expire, zero estimated demand or recorded spoilage costs exceeding the profit on recorded sales can trigger a hold. Stock already past its expiry date is flagged for removal.
+Demand is estimated per variant. Built-in demo products use a 15-day daily sales average when at least 15 units sold during that period. For slower movers the demo uses a 60-day average. It compares estimated time to stockout with the supplier's lead time. The estimate counts the unreceived balance of an order when its expected delivery date is today or later and falls before shelf stock is projected to run out. Excess units likely to expire, zero estimated demand or recorded spoilage costs exceeding the profit on recorded sales can trigger a hold. Stock already past its expiry date is flagged for removal.
 
-## Demo assumptions
+## Try the demo
 
-The starting catalog, inventory records and supplier data are samples. Imported products estimate demand from up to 15 recorded sales days, including any sales entered today. The inventory workbook does not supply historical sales.
+Select **Try demo data** to explore 240 sample products with stock, sales, and reorder examples. Try the same manual and Excel workflows in demo mode, then select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
+
+New products begin with no sales history. For your own products, demand uses up to 15 recorded sales days, including today when recorded. An inventory workbook supplies the physical shelf count. Daily sales are entered in **Stock Updates**.
+
+Older browser saves keep their real and imported products. The app moves identifiable built-in products and their saved edits into demo mode. An expense total from a mixed save stays with your shop. The original browser save is retained.
 
 ## Import an inventory
 
 In **Add Goods**, select **Import spreadsheet**, choose an `.xlsx` file under 5 MB, then select **Import workbook**. Use the **Inventory** sheet or make inventory the first worksheet. The required headers are `Product ID`, `Product`, `Pack size` and `Stock units`. Optional headers are `Brand` or `Sample brand`, `Category`, `Batch ID`, `Expiry date`, `Cost (INR)` and `Price (INR)`. The included workbook format uses one row and one batch per product ID.
 
-The first import replaces the sample catalog and keeps manually added products. A later inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Stock Updates**. The app reads Excel files locally and stores inventory and edits in the current browser.
+Imports keep existing products with other IDs, including manually added products. In demo mode only, the first inventory import replaces the built-in samples. An inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Stock Updates**. The app reads Excel files locally and stores inventory and edits in the current browser.
 
 ## Upload daily stock totals
 
