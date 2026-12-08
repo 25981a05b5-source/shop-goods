@@ -43,7 +43,7 @@
     #shop-stock-catalog .actions {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
     #shop-stock-catalog .muted {color:var(--muted);font-size:13px}
     #shop-stock-catalog main {padding:clamp(12px,3vw,24px)}
-    #shop-stock-catalog .search {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:9px;margin-block:13px 8px}
+    #shop-stock-catalog .search {display:grid;grid-template-columns:minmax(0,2fr) minmax(12rem,1fr) minmax(12rem,1fr);gap:9px;margin-block:13px 8px}
     #shop-stock-catalog .search.single {grid-template-columns:1fr}
     #shop-stock-catalog input,#shop-stock-catalog label select {width:100%}
     #shop-stock-catalog .panel {background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:12px}
@@ -76,9 +76,13 @@
     #shop-stock-catalog .badge.wait {background:var(--bg);color:var(--muted)}
     #shop-stock-catalog .message {padding:7px 0;color:var(--gold)}
     #shop-stock-catalog [hidden] {display:none!important}
+    @media(max-width:800px) {
+      #shop-stock-catalog .search:not(.single) {grid-template-columns:repeat(2,minmax(0,1fr))}
+      #shop-stock-catalog .search:not(.single) input {grid-column:1/-1}
+    }
     @media(max-width:520px) {
       #shop-stock-catalog nav {grid-template-columns:repeat(2,minmax(0,1fr))}
-      #shop-stock-catalog .search {grid-template-columns:1fr}
+      #shop-stock-catalog .search:not(.single) {grid-template-columns:1fr}
       #shop-stock-catalog th,#shop-stock-catalog td {padding:7px 5px}
       #shop-stock-catalog .suggestions li {grid-template-columns:auto 1fr}
       #shop-stock-catalog .suggestion-detail {grid-column:1/-1}
@@ -109,7 +113,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       drinks:"Drinks", household:"Household goods", oils:"Cooking oils", other:"Other products",
       name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Import spreadsheet",
       importFile:"Excel workbook (.xlsx)", importAction:"Import workbook", importing:"Importing…",
-      importHelp:"The first import replaces the sample catalog. Re-importing updates matching Product IDs from the workbook and resets their daily stock entries.",
+      importHelp:"The first import replaces the sample catalog. Re-importing updates shelf counts for matching Product IDs and keeps their daily entries and sales history.",
       importDone:(count)=>`${count} products imported.`, importError:"Could not read this Excel workbook.",
       importHeaders:"The workbook needs Product ID, Product, Pack size and Stock units columns.",
       importRow:(row)=>`Check the product ID, stock, prices and expiry date on row ${row}.`,
@@ -120,6 +124,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       choose:"Search, then select the product to update.",
       sold:"Units sold today", received:"Units received today", expiry:"Expiry date (optional)", remains:"Left on shelf",
       pending:"Still on the way", expectedDelivery:"Expected delivery date (optional)", update:"Save update", saved:"Stock updated.",
+      dayChanged:"A new day has started. Enter today’s totals and save again.",
       damaged:"Units damaged or spoiled today", damageLoss:"Damage and spoilage loss",
       stockError:"Enter valid quantities. Units sold and damaged together can’t exceed available stock.",
       dailyUpload:"Upload daily Excel", dailyTemplate:"Download daily template",
@@ -144,7 +149,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       drinks:"पेय", household:"घरेलू सामान", oils:"खाने का तेल", other:"अन्य सामान",
       name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"स्प्रेडशीट आयात करें",
       importFile:"Excel फ़ाइल (.xlsx)", importAction:"फ़ाइल आयात करें", importing:"आयात हो रहा है…",
-      importHelp:"पहला आयात नमूना सूची बदलता है। दोबारा आयात करने पर समान उत्पाद आईडी अपडेट होंगी और उनकी आज की स्टॉक एंट्री रीसेट होंगी।",
+      importHelp:"पहला आयात नमूना सूची बदलता है। दोबारा आयात से समान उत्पाद आईडी का बचा स्टॉक अपडेट होगा। दैनिक एंट्री और पुरानी बिक्री बनी रहेंगी।",
       importDone:(count)=>`${count} उत्पाद आयात किए गए।`, importError:"Excel फ़ाइल नहीं पढ़ी जा सकी।",
       importHeaders:"फ़ाइल में Product ID, Product, Pack size और Stock units कॉलम होने चाहिए।",
       importRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, स्टॉक, दाम और तारीख जाँचें।`,
@@ -155,6 +160,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       choose:"सामान खोजें, फिर स्टॉक अपडेट करने के लिए उसे चुनें।",
       sold:"आज बिकी मात्रा", received:"आज मिली मात्रा", expiry:"एक्सपायरी तारीख (ज़रूरी नहीं)", remains:"दुकान में बचा",
       pending:"अभी आने वाला", expectedDelivery:"डिलीवरी की अनुमानित तारीख (ज़रूरी नहीं)", update:"अपडेट सेव करें", saved:"स्टॉक अपडेट हो गया।",
+      dayChanged:"नया दिन शुरू हो गया है। आज की कुल मात्रा दर्ज करें और दोबारा सेव करें।",
       damaged:"आज खराब या क्षतिग्रस्त इकाइयाँ", damageLoss:"खराब माल का नुकसान",
       stockError:"सही मात्रा लिखें। बिकी और खराब इकाइयों का जोड़ उपलब्ध स्टॉक से अधिक नहीं हो सकता।",
       dailyUpload:"आज की Excel फ़ाइल अपलोड करें", dailyTemplate:"आज का टेम्पलेट डाउनलोड करें",
@@ -243,22 +249,39 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   }
   const allCategories = () => [...new Set([...categories,...items.map(item=>item.category)])];
   const categoryLabel = (t,id) => Object.hasOwn(t,id)?t[id]:id;
-  const available = (item) => Math.max(0,item.opening+item.received-item.sold-(item.damaged??0));
+  // A physical count can lower the day's baseline below zero when receipts already exceed it.
+  const stockBaseline = (item) => item.opening+(item.stockAdjustment??0);
+  const netMovement = (item) => item.received-Number(item.sold)-(item.damaged??0);
+  const available = (item) => Math.max(0,stockBaseline(item)+netMovement(item));
   const incoming = (item) => Math.max(0,item.incoming-item.received);
   const daysFromToday = (date) => (Date.parse(date)-Date.parse(isoDay(0)))/86400000;
   const productLabel = (item) => `${item.brand} ${item.name} · ${item.size}`;
   const collate = () => new Intl.Collator(locale(),{numeric:true});
   const countSales = (item,days) => item.history.slice(0,days).reduce((sum,units)=>sum+units,0);
-  const grossSales = (item) => knownPrices(item) ? (countSales(item,6)+item.sold)*(item.price-item.cost) : 0;
-  const spoilageCost = (item) => item.spoilage*(item.cost||0);
-  const recentDamage = item => (item.damageHistory??[]).filter(entry=>daysFromToday(entry.day)>=-6);
-  const damageCost = item => (item.damaged??0)*(item.cost??0)+recentDamage(item).reduce((total,entry)=>total+(entry.loss??0),0);
   const validStock = (item,sold,received,damaged) =>
     [sold,received,damaged].every(value=>value===null || Number.isFinite(value) && value>=0) &&
-    Number(sold)+damaged<=item.opening+received+1e-9;
+    stockBaseline(item)+netMovement({sold,received,damaged})>=-1e-9;
   const unitsSold = (item) => countSales(item,6)+item.sold;
-  const knownPrices = (item) => item.price!==null && item.cost!==null;
-  const recordedMargin = (item) => knownPrices(item) ? unitsSold(item)*(item.price-item.cost) : 0;
+  const hasCost = (item) => Number.isFinite(item.cost);
+  const saleMargin = (item,units) => Number(units)===0 ? 0 :
+    hasCost(item) && Number.isFinite(item.price) ? units*(item.price-item.cost) : null;
+  // Older saved records only have quantities. Capture the best available margin before changing prices.
+  const historicalMargins = (item) => item.marginHistory ?? item.history.slice(0,6).map(units=>saleMargin(item,units));
+  const recordedMargin = (item) => historicalMargins(item).reduce((sum,margin)=>sum+(margin??0),0)+(saleMargin(item,item.sold)??0);
+  const lossAtCost = (item,quantity) => !quantity ? 0 : hasCost(item) ? quantity*item.cost : null;
+  const spoilageLoss = (item) => Object.hasOwn(item,"spoilageLoss") ? item.spoilageLoss : lossAtCost(item,item.spoilage);
+  const recentDamage = (item) => (item.damageHistory??[]).filter(entry=>daysFromToday(entry.day)>=-6);
+  const damageCost = (item) => (lossAtCost(item,item.damaged)??0)+recentDamage(item).reduce((sum,entry)=>sum+(entry.loss??0),0);
+  const recordedLoss = (item) => (spoilageLoss(item)??0)+damageCost(item);
+  const hasMissingAmounts = (item) => saleMargin(item,item.sold)===null || historicalMargins(item).includes(null) ||
+    spoilageLoss(item)===null || lossAtCost(item,item.damaged)===null || recentDamage(item).some(entry=>entry.loss===null);
+
+  function updatePrices(item,cost,price) {
+    if (item.cost===cost && item.price===price) return;
+    item.marginHistory=historicalMargins(item);
+    if (item.spoilage>0) item.spoilageLoss=spoilageLoss(item);
+    Object.assign(item,{cost,price});
+  }
 
   function rollStockDay() {
     const elapsed=-daysFromToday(state.day);
@@ -266,10 +289,12 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     for (const item of items) {
       const history=recentDamage(item);
       if (item.damaged>0 && elapsed<=6) {
-        history.unshift({day:state.day,loss:item.cost===null?null:item.damaged*item.cost});
+        history.unshift({day:state.day,loss:lossAtCost(item,item.damaged)});
       }
       item.opening=available(item);
+      delete item.stockAdjustment;
       item.incoming=incoming(item);
+      item.marginHistory=[...Array(Math.min(6,elapsed-1)).fill(0),saleMargin(item,item.sold),...historicalMargins(item)].slice(0,6);
       item.history=[...Array(Math.min(60,elapsed-1)).fill(null),item.sold,...item.history].slice(0,60);
       item.damageHistory=history;
       item.sold=null;
@@ -351,7 +376,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
       <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.dailyUpload}</button>
       <p class="message" data-import-status role="status"></p></form>` : "";
-    const edit=item?`<form class="panel" data-stock-form><h3>${esc(productLabel(item))}</h3>
+    const edit=item?`<form class="panel" data-stock-form data-stock-day="${state.day}"><h3>${esc(productLabel(item))}</h3>
       <p class="muted">Product ID: ${esc(item.sku||item.id)}</p>
       ${item.batchId?`<p class="muted">${t.batch}: ${esc(item.batchId)}</p>`:""}
       <div class="form-grid"><label>${t.sold}<input name="sold" type="number" min="0" step="any" value="${item.sold??""}"></label>
@@ -371,9 +396,8 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
 
   function profit() {
     const t=words();
-    const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+spoilageCost(item)+damageCost(item),summary[2]+(item.damaged??0)],[0,0,0]);
-    const hasMissing=items.some(item=>unitsSold(item)>0&&!knownPrices(item) ||
-      item.cost===null && (item.damaged>0 || item.spoilage>0) || recentDamage(item).some(entry=>entry.loss===null));
+    const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+recordedLoss(item),summary[2]+(item.damaged??0)],[0,0,0]);
+    const hasMissing=items.some(hasMissingAmounts);
     const examples=state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
       ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
     return `<h2>${t.profit}</h2><p class="muted">${t.period}</p><div class="metrics">
@@ -401,7 +425,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       return {type:"hold",detail:t.expired(fmt(onShelf)),priority:1,days:0};
     }
     if (daily===null) return {type:"hold",detail:t.salesNeeded,priority:1,days};
-    if (risk>0 || daily===0 || grossSales(item)<spoilageCost(item)+damageCost(item)) {
+    if (risk>0 || daily===0 || recordedMargin(item)<recordedLoss(item)) {
       return {type:"hold",detail:risk?t.risk(fmt(risk)):t.weak,priority:1,days};
     }
     const shelfDays=onShelf/daily;
@@ -524,12 +548,16 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       }
       const rows = readInventory(buffer);
       const next = new Map(items.filter(item=>state.importName || !sampleIds.has(item.id)).map(item=>[item.id,item]));
-      for (const row of rows) {
-        const existing = next.get(row.id);
-        next.set(row.id,addIndex({...existing,...row,opening:row.stock,
-          history:[],lead:existing?.lead??2,incoming:existing?.incoming??0,
-          received:0,sold:null,damaged:0,spoilage:0}));
-        orderedItems.delete(row.id);
+      for (const {stock,cost,price,...product} of rows) {
+        const existing = next.get(product.id);
+        if (!existing) {
+          next.set(product.id,addIndex({...product,cost,price,opening:stock,
+            history:[],lead:2,incoming:0,received:0,sold:null,damaged:0,spoilage:0}));
+          continue;
+        }
+        const item = {...existing,...product,stockAdjustment:stock-existing.opening-netMovement(existing)};
+        updatePrices(item,cost??existing.cost,price??existing.price);
+        next.set(product.id,addIndex(item));
       }
       items = [...next.values()];
       state.importName = file.name;
@@ -563,6 +591,11 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     }
     if (form.hasAttribute("data-stock-form")) {
       rollStockDay();
+      if (form.dataset.stockDay!==state.day) {
+        state.stockMessage="dayChanged";
+        render();
+        return;
+      }
       const item=items.find(candidate=>candidate.id===state.item);
       const sold=data.get("sold")===""?null:Number(data.get("sold")), received=Number(data.get("received"));
       const cost=data.get("cost")===""?null:Number(data.get("cost"));
@@ -572,7 +605,8 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
         form.querySelector("[data-stock-message]").textContent=words().stockError;
         return;
       }
-      Object.assign(item,{sold,received,damaged,cost,price,expiry:String(data.get("expiry")||""),expectedDelivery:String(data.get("expectedDelivery")||"")});
+      updatePrices(item,cost,price);
+      Object.assign(item,{sold,received,damaged,expiry:String(data.get("expiry")||""),expectedDelivery:String(data.get("expectedDelivery")||"")});
       state.stockMessage="saved";
     }
     if (form.hasAttribute("data-profit-form")) {
