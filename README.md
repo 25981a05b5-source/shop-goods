@@ -20,7 +20,7 @@ Download or clone the repository, then open `index.html` in a modern browser. Ke
 
 ## How reorder suggestions work
 
-Demand is estimated per variant. Built-in demo products use a 15-day daily sales average when at least 15 units sold during that period. For slower movers the demo uses a 60-day average. Each product can appear in one card. The app uses these rules:
+Demand is estimated per variant using up to 15 recorded sales days, including today when recorded. Each product can appear in one card. The app uses these rules:
 
 - **Buy** shows the most urgent stockout relative to supplier lead time. Pending stock counts when a recorded delivery date is today or later and falls by the projected stockout. Previously marked orders stay out of this card.
 - **Sell at a discount** prioritizes the nearest expiry within the next 1–7 days when estimated sales leave stock unsold. The suggested price is 10% below the selling price, or 20% below when two days or less remain, rounded to paise and kept at or above buy cost. The card explains when the recorded prices leave no room for a discount.
@@ -40,19 +40,17 @@ In **Earnings**, select **Download six-month report** to save an Excel workbook.
 
 The report marks older sales with estimated or missing amounts. It uses recorded product-specific damage and spoilage costs. The Earnings expense entry covers a rolling seven-day period, so the workbook excludes that entry and undated spoilage from the six-month product totals.
 
-## Try the demo
+## Saved inventory
 
-Judges can open **Stock**, select **Import spreadsheet**, and then select **Add demo data**. Opening the import panel leaves your shop inventory as it is. Selecting the demo button opens 240 sample products with stock, sales, and reorder examples in a separate demo. The Excel workbook form is a separate action. Select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
+New products begin with no sales history. An inventory workbook supplies the physical shelf count. Enter daily sales in **Daily Sales**.
 
-New products begin with no sales history. For your own products, demand uses up to 15 recorded sales days, including today when recorded. An inventory workbook supplies the physical shelf count. Daily sales are entered in **Daily Sales**.
-
-Older browser saves keep their real and imported products. The app moves identifiable built-in products and their saved edits into demo mode. An expense total from a mixed save stays with your shop. The original browser save is retained.
+Older browser saves keep their real and imported products. Identifiable built-in sample rows from older versions stay outside the shop inventory. An expense total from a mixed save stays with your shop. The original browser saves are retained.
 
 ## Import an inventory
 
 In **Stock**, select **Import spreadsheet**, choose an `.xlsx` file under 5 MB, then select **Import workbook**. Use the **Inventory** sheet or make inventory the first worksheet. The required headers are `Product ID`, `Product`, `Pack size` and `Stock units`. Optional headers are `Brand` or `Sample brand`, `Category`, `Batch ID`, `Expiry date`, `Cost (INR)` and `Price (INR)`. The included workbook format uses one row and one batch per product ID.
 
-Imports keep existing products with other IDs, including manually added products. In demo mode only, the first inventory import replaces the built-in samples. An inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Daily Sales**. The app reads Excel files locally and stores inventory and edits in the current browser.
+Imports keep existing products with other IDs, including manually added products. An inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Daily Sales**. The app reads Excel files locally and stores inventory and edits in the current browser.
 
 ## Upload daily stock totals
 
