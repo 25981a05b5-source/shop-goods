@@ -54,7 +54,7 @@ Imports keep existing products with other IDs, including manually added products
 
 ## Connect a local Excel stock workbook
 
-Use **Upload sheet** once to choose your inventory file. **↻ Sync Excel**, beside **Upload sheet**, checks the remembered workbook immediately. Shop Goods also checks for saved changes about every 10 seconds while the tab is visible and when you return to it. Keep using the same Product IDs. Changed **Stock units** refresh the shelf count. Edits to prices or other columns leave the shelf count alone, and unchanged rows and daily history are preserved. Removing a row from Excel leaves the product in Shop Goods.
+Use **Upload sheet** once to choose your inventory file. **↻ Sync Excel**, beside **Upload sheet**, checks the remembered workbook immediately without opening a file picker. **Upload sheet** is where you select or change the workbook. Shop Goods also checks for saved changes about every 10 seconds while the tab is visible and when you return to it. Keep using the same Product IDs. Changed **Stock units** refresh the shelf count. Edits to prices or other columns leave the shelf count alone, and unchanged rows and daily history are preserved. Removing a row from Excel leaves the product in Shop Goods.
 
 If the browser revokes access, choose **Allow access** to resume. If you move the workbook and the browser can no longer find it, use **Upload sheet** to select its new location. **Disconnect** stops syncing and keeps the inventory already recorded. Auto-sync reads stock workbooks in one direction, from Excel to Shop Goods. It does not run while the site is closed or sync a Google Sheets link. Manual uploads are available in browsers without the required file picker.
 
