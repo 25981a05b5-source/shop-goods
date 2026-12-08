@@ -13,9 +13,9 @@ Download or clone the repository, then open `index.html` in a modern browser. Ke
 
 | Tab | What you can do |
 | --- | --- |
-| Add Goods | Start with an empty inventory. Add products manually or import an Excel (.xlsx) inventory. |
-| Stock Updates | Edit sales, receipts, damaged units, prices, and expiry, or upload a daily Excel sheet. Sold and damaged units reduce shelf stock. |
-| Profit & Loss | Review recorded sales margins, damage and spoilage losses at buy price, and entered expenses. |
+| Stock | Start with an empty inventory. Add products manually or import an Excel (.xlsx) inventory. |
+| Daily Sales | Edit sales, receipts, damaged units, prices, and expiry, or upload a daily Excel sheet. Sold and damaged units reduce shelf stock. |
+| Earnings | Review recorded sales margins, damage and spoilage losses at buy price, and entered expenses. |
 | Recommendations | See one priority product each for **Buy**, **Sell at a discount**, and **Do not buy**, when applicable. |
 
 ## How reorder suggestions work
@@ -36,20 +36,20 @@ Choose the sun or moon beside **Your shop** to switch between light and dark. Th
 
 ## Try the demo
 
-Judges can open **Add Goods**, select **Import spreadsheet**, and then select **Add demo data**. Opening the import panel leaves your shop inventory as it is. Selecting the demo button opens 240 sample products with stock, sales, and reorder examples in a separate demo. The Excel workbook form is a separate action. Select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
+Judges can open **Stock**, select **Import spreadsheet**, and then select **Add demo data**. Opening the import panel leaves your shop inventory as it is. Selecting the demo button opens 240 sample products with stock, sales, and reorder examples in a separate demo. The Excel workbook form is a separate action. Select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
 
-New products begin with no sales history. For your own products, demand uses up to 15 recorded sales days, including today when recorded. An inventory workbook supplies the physical shelf count. Daily sales are entered in **Stock Updates**.
+New products begin with no sales history. For your own products, demand uses up to 15 recorded sales days, including today when recorded. An inventory workbook supplies the physical shelf count. Daily sales are entered in **Daily Sales**.
 
 Older browser saves keep their real and imported products. The app moves identifiable built-in products and their saved edits into demo mode. An expense total from a mixed save stays with your shop. The original browser save is retained.
 
 ## Import an inventory
 
-In **Add Goods**, select **Import spreadsheet**, choose an `.xlsx` file under 5 MB, then select **Import workbook**. Use the **Inventory** sheet or make inventory the first worksheet. The required headers are `Product ID`, `Product`, `Pack size` and `Stock units`. Optional headers are `Brand` or `Sample brand`, `Category`, `Batch ID`, `Expiry date`, `Cost (INR)` and `Price (INR)`. The included workbook format uses one row and one batch per product ID.
+In **Stock**, select **Import spreadsheet**, choose an `.xlsx` file under 5 MB, then select **Import workbook**. Use the **Inventory** sheet or make inventory the first worksheet. The required headers are `Product ID`, `Product`, `Pack size` and `Stock units`. Optional headers are `Brand` or `Sample brand`, `Category`, `Batch ID`, `Expiry date`, `Cost (INR)` and `Price (INR)`. The included workbook format uses one row and one batch per product ID.
 
-Imports keep existing products with other IDs, including manually added products. In demo mode only, the first inventory import replaces the built-in samples. An inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Stock Updates**. The app reads Excel files locally and stores inventory and edits in the current browser.
+Imports keep existing products with other IDs, including manually added products. In demo mode only, the first inventory import replaces the built-in samples. An inventory import sets the shelf count for each matching Product ID to the workbook’s **Stock units**. It keeps that day’s sales, receipts and damage, older records, and pending orders. Further edits to those daily totals change shelf stock only by the difference. Other products stay in the catalog. Blank workbook prices keep existing prices. Enter a price in the workbook to update it, or clear it manually in **Daily Sales**. The app reads Excel files locally and stores inventory and edits in the current browser.
 
 ## Upload daily stock totals
 
-In **Stock Updates**, select **Upload daily Excel** and choose your own `.xlsx` workbook. Use a sheet named **Daily stock** or put the daily records in the first sheet. Include **Product ID** and at least one of these columns: **Units sold**, **Units received**, or **Damaged or spoiled units**. Use the same product IDs as your inventory.
+In **Daily Sales**, select **Upload daily Excel** and choose your own `.xlsx` workbook. Use a sheet named **Daily stock** or put the daily records in the first sheet. Include **Product ID** and at least one of these columns: **Units sold**, **Units received**, or **Damaged or spoiled units**. Use the same product IDs as your inventory.
 
-Each populated quantity replaces that field's total for today. Leave a cell blank to keep its current value, or enter zero to clear the quantity. The app validates all rows before applying changes and rejects duplicate or unknown product IDs. If supplied, a row's date must match today. Re-uploading an identical file leaves the totals unchanged. Daily entries roll over when the app next opens or refreshes its view. Closing stock carries forward. Earlier days keep the sales margin and damage cost recorded when each day closed. Price edits apply to today’s totals. For older saved sales with quantities only, Shop Goods estimates margin using the prices saved before the change. The Profit & Loss tab flags missing amounts and excludes them from totals. The expense field holds the entered total for the displayed period until you update it.
+Each populated quantity replaces that field's total for today. Leave a cell blank to keep its current value, or enter zero to clear the quantity. The app validates all rows before applying changes and rejects duplicate or unknown product IDs. If supplied, a row's date must match today. Re-uploading an identical file leaves the totals unchanged. Daily entries roll over when the app next opens or refreshes its view. Closing stock carries forward. Earlier days keep the sales margin and damage cost recorded when each day closed. Price edits apply to today’s totals. For older saved sales with quantities only, Shop Goods estimates margin using the prices saved before the change. The Earnings tab flags missing amounts and excludes them from totals. The expense field holds the entered total for the displayed period until you update it.
