@@ -49,6 +49,7 @@
     #shop-stock-catalog .shop-meta {display:flex;align-items:center;gap:3px 8px;flex-wrap:wrap}
     #shop-stock-catalog .appearance {display:flex;gap:2px}
     #shop-stock-catalog .appearance button {display:grid;place-items:center;width:28px;min-height:28px;padding:0;border-color:transparent;background:transparent;color:var(--muted);font:19px/1 "Segoe UI Symbol",system-ui,sans-serif}
+    #shop-stock-catalog button.sync-shortcut {padding:0 10px;min-width:42px;font-size:22px;line-height:1;color:var(--accent)}
     #shop-stock-catalog .appearance button[aria-pressed="true"] {color:var(--accent)}
     #shop-stock-catalog .guide-tip,#shop-stock-catalog .guide-dot {position:fixed;z-index:5;visibility:hidden}
     #shop-stock-catalog .guide-tip {width:min(18rem,calc(100vw - 24px));padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 22px #0003}
@@ -131,7 +132,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       category:"Product category", all:"All categories", essentials:"Daily goods", spices:"Spices", snacks:"Snacks",
       drinks:"Drinks", household:"Household goods", oils:"Cooking oils", other:"Other products",
       name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Upload sheet",
-      syncTitle:"Auto-sync Excel", syncConnect:"Connect Excel file", syncChange:"Change file", syncAllow:"Allow access",
+      syncTitle:"Auto-sync Excel", syncShortcut:"Sync Excel", syncChecked:"Excel checked. Auto-sync is on.", syncConnect:"Connect Excel file", syncChange:"Change file", syncAllow:"Allow access",
       syncCheck:"Check now", syncDisconnect:"Disconnect", syncLast:(time)=>`Last synced ${time}`,
       syncIdle:"Choose your stock workbook once. Saved changes are checked while Shop Goods is open.",
       syncActive:"Auto-sync is on.", syncSession:"Auto-sync is on for this visit. Your browser couldn’t remember the file.",
@@ -192,7 +193,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       category:"सामान की श्रेणी", all:"सभी श्रेणियाँ", essentials:"रोज़मर्रा का सामान", spices:"मसाले", snacks:"नाश्ता",
       drinks:"पेय", household:"घरेलू सामान", oils:"खाने का तेल", other:"अन्य सामान",
       name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"शीट अपलोड करें",
-      syncTitle:"Excel अपने आप अपडेट करें", syncConnect:"Excel फ़ाइल जोड़ें", syncChange:"फ़ाइल बदलें", syncAllow:"अनुमति दें",
+      syncTitle:"Excel अपने आप अपडेट करें", syncShortcut:"Excel सिंक करें", syncChecked:"Excel जाँच लिया गया। अपने आप अपडेट चालू है।", syncConnect:"Excel फ़ाइल जोड़ें", syncChange:"फ़ाइल बदलें", syncAllow:"अनुमति दें",
       syncCheck:"अभी जाँचें", syncDisconnect:"फ़ाइल हटाएँ", syncLast:(time)=>`पिछला अपडेट ${time}`,
       syncIdle:"स्टॉक की Excel फ़ाइल एक बार चुनें। Shop Goods खुला रहने पर सेव किए गए बदलाव जाँचे जाते हैं।",
       syncActive:"अपने आप अपडेट चालू है।", syncSession:"इस बार अपने आप अपडेट चालू है। ब्राउज़र फ़ाइल याद नहीं रख सका।",
@@ -441,7 +442,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const connected=stockSync.connected;
     if (!stockSync.supported) return `<p class="panel">${t.syncUnsupported}</p>`;
     const at=state.sheetSync?.id===stockSync.status.id ? state.sheetSync?.at : null;
-    const statusText=state.storageError && ["syncActive","syncSession"].includes(key)?t.syncStorage:t[key];
+    const statusText=state.storageError && ["syncActive","syncChecked","syncSession"].includes(key)?t.syncStorage:t[key];
     return `<div class="panel"><div class="row"><strong>${t.syncTitle}</strong>
       <div class="actions"><button type="button" data-sync="choose">${connected?t.syncChange:t.syncConnect}</button>
       ${connected?`<button type="button" data-sync="check">${key==="syncPermission"?t.syncAllow:t.syncCheck}</button>
@@ -468,7 +469,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       <label>${t.cost} (₹)<input name="cost" type="number" min="0" step="0.01"></label>
       <label>${t.price} (₹)<input name="price" type="number" min="0" step="0.01"></label>
       </div><button class="primary">${t.save}</button></form>` : "";
-    return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new" data-guide-anchor="add">${t.newItem}</button><button data-panel="sheet" data-guide-anchor="import">${t.link}</button></div></div>
+    return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new" data-guide-anchor="add">${t.newItem}</button><button data-panel="sheet" data-guide-anchor="import">${t.link}</button>
+      <button type="button" class="sync-shortcut" data-sync="shortcut" aria-label="${t.syncShortcut}" title="${t.syncShortcut}"><span aria-hidden="true">↻</span></button></div></div>
       ${sheet}${state.panel==="sheet"?`<div data-sync-controls>${syncControls()}</div>`:""}${product}
       ${state.importName?`<p class="muted">${esc(state.importName)}</p>`:""}
       ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}<div data-goods-catalog>${goodsCatalog()}</div>`;
@@ -821,6 +823,18 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       return;
     }
     const syncAction=button.dataset.sync;
+    if (syncAction==="shortcut") {
+      if (state.panel!=="sheet") {
+        state.panel="sheet";
+        render();
+        app.querySelector('[data-sync="shortcut"]')?.focus();
+      }
+      if (stockSync.supported) {
+        if (stockSync.connected) void stockSync.checkNow();
+        else void stockSync.choose();
+      }
+      return;
+    }
     if (syncAction==="choose") { void stockSync.choose(); return; }
     if (syncAction==="check") { void stockSync.checkNow(); return; }
     if (syncAction==="disconnect") { void stockSync.disconnect(); return; }
@@ -894,13 +908,13 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     for (const id of latest.orderedItems??[]) orderedItems.add(id);
   }
 
-  function applyConnectedWorkbook(buffer,version) {
+  function applyConnectedWorkbook(buffer,version,force=false) {
     const rows=readInventory(buffer);
     const wasEmpty=!items.length;
     refreshSavedShop();
     rollStockDay();
     const prior=state.sheetSync;
-    if (prior?.id===version.id && prior.version===version.version) return;
+    if (!force && prior?.id===version.id && prior.version===version.version) return;
     const previous=prior?.id===version.id?prior.rows:{};
     mergeInventoryRows(rows,previous);
     state.sheetSync={...version,at:Date.now(),rows:{...previous,...Object.fromEntries(rows.map(row=>[row.id,row]))}};
