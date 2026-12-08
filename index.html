@@ -47,13 +47,9 @@
     #shop-stock-catalog .search.single {grid-template-columns:1fr}
     #shop-stock-catalog input,#shop-stock-catalog label select {width:100%}
     #shop-stock-catalog .panel {background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px;margin-top:12px}
-    #shop-stock-catalog .quick-tour {margin:0 0 16px;border-color:var(--border)}
-    #shop-stock-catalog .quick-tour ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;list-style:none;margin:10px 0;padding:0}
-    #shop-stock-catalog .quick-tour li p {margin-top:2px}
-    #shop-stock-catalog .quick-tour .tour-tip {border-top:1px solid var(--border);padding-top:9px}
-    @media(max-width:600px) {
-      #shop-stock-catalog .quick-tour ul {grid-template-columns:1fr}
-    }
+    #shop-stock-catalog .feature-help {margin-block:6px 10px}
+    #shop-stock-catalog .feature-help summary {color:var(--accent);cursor:pointer;font-size:13px;font-weight:650;width:fit-content}
+    #shop-stock-catalog .feature-help p {margin-top:5px}
     #shop-stock-catalog .import-demo {border-top:1px solid var(--border);padding-top:12px;margin-top:10px;justify-content:flex-start}
     #shop-stock-catalog .form-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-block:10px}
     #shop-stock-catalog label {display:grid;gap:4px;align-content:start;font-weight:600}
@@ -115,12 +111,15 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       goods:"Add Goods", stock:"Stock Updates", profit:"Profit & Loss", advice:"Recommendations", myShop:"Your shop",
       demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Add demo data", returnShop:"Back to my shop",
       demoImportNote:"Explore 240 sample products in a separate demo.",
-      quickTour:"Quick tour", closeTour:"Close tour",
-      tourGoods:"Add your products by hand or import an Excel workbook so you have a stock list.",
-      tourStock:"Record units sold, received, or damaged to see what is left. Use the daily Excel template to update several products.",
-      tourProfit:"See sales margin less spoilage, damage, and expenses for the last 7 days.",
-      tourAdvice:"See which product to buy, sell at a discount before expiry, or skip buying, with a reason for each.",
-      tourTip:"Want to practice? Open Import spreadsheet and choose Add demo data. Use Back to my shop to return.",
+      goodsHelp:"How Add Goods works", stockHelp:"How Stock Updates works", profitHelp:"How Profit & Loss works",
+      adviceHelp:"How Recommendations works", newHelp:"How to add a product", sheetHelp:"How to import a workbook",
+      goodsHelpText:"Build your stock list by adding products one at a time or importing an Excel workbook. Search by name, brand, or size. Use the category and sales sort to narrow the list.",
+      newHelpText:"Enter the product and pack size, then count how many units are on the shelf. Add buy and sell prices for profit tracking, and an expiry date or supplier lead time when known.",
+      sheetHelpText:"Upload an Excel workbook with Product ID, Product, Pack size, and Stock units columns. To practice, choose Add demo data below, then use Back to my shop when you are done.",
+      sheetDemoHelpText:"Try importing an Excel workbook here. The first import replaces the built-in demo products. Back to my shop returns to your own inventory.",
+      stockHelpText:"Select a product and save the day’s total sold, received, and damaged units. For several products, download the daily Excel template, fill it in, and upload it. Closing stock carries forward to tomorrow.",
+      profitHelpText:"See sales margin for the last seven days and how damage and spoilage affect it. Enter your other expenses to see the remaining profit.",
+      adviceHelpText:"Buy suggests a restock quantity. Sell at a discount flags stock likely to be left before expiry. Do not buy flags expiry, losses, or poor demand. Choose the product name to see its stock details.",
       emptyGoods:"Your inventory is empty. Add a product manually or import an Excel workbook.",
       emptyStock:"Add a product before recording sales, receipts, or damaged units.",
       emptyProfit:"Add products and record sales to see profit and loss.",
@@ -169,12 +168,15 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       goods:"सामान जोड़ें", stock:"स्टॉक अपडेट", profit:"मुनाफ़ा और घाटा", advice:"स्टॉक की सलाह", myShop:"आपकी दुकान",
       demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा जोड़ें", returnShop:"मेरी दुकान पर लौटें",
       demoImportNote:"अलग डेमो में 240 नमूना उत्पाद देखें।",
-      quickTour:"ऐप का परिचय", closeTour:"परिचय बंद करें",
-      tourGoods:"अपनी स्टॉक सूची बनाने के लिए सामान जोड़ें या Excel फ़ाइल आयात करें।",
-      tourStock:"बिकी, मिली या खराब इकाइयाँ दर्ज करें और देखें कितना स्टॉक बचा है। कई उत्पादों के लिए दैनिक Excel टेम्पलेट इस्तेमाल करें।",
-      tourProfit:"पिछले 7 दिनों की बिक्री के मुनाफ़े से खराब माल का नुकसान और अन्य खर्च घटाकर देखें।",
-      tourAdvice:"कारण के साथ देखें कि कौन-सा सामान खरीदें, एक्सपायरी से पहले छूट पर बेचें या न खरीदें।",
-      tourTip:"अभ्यास के लिए स्प्रेडशीट आयात करें खोलें और डेमो डेटा जोड़ें चुनें। वापस जाने के लिए मेरी दुकान पर लौटें चुनें।",
+      goodsHelp:"सामान जोड़ें कैसे काम करता है", stockHelp:"स्टॉक अपडेट कैसे करें", profitHelp:"मुनाफ़ा और घाटा कैसे देखें",
+      adviceHelp:"स्टॉक की सलाह कैसे समझें", newHelp:"नया उत्पाद कैसे जोड़ें", sheetHelp:"Excel फ़ाइल कैसे आयात करें",
+      goodsHelpText:"एक-एक करके सामान जोड़ें या Excel फ़ाइल आयात करें। नाम, ब्रांड या साइज़ से खोजें। सूची देखने के लिए श्रेणी और बिक्री क्रम चुनें।",
+      newHelpText:"उत्पाद और पैक का साइज़ लिखें, फिर शेल्फ़ पर बची इकाइयाँ दर्ज करें। मुनाफ़ा देखने के लिए खरीद और बिक्री के दाम जोड़ें। पता हो तो एक्सपायरी और डिलीवरी में लगने वाले दिन भी लिखें।",
+      sheetHelpText:"Product ID, Product, Pack size और Stock units वाले कॉलम की Excel फ़ाइल अपलोड करें। अभ्यास के लिए नीचे डेमो डेटा जोड़ें चुनें। फिर मेरी दुकान पर लौटें चुनें।",
+      sheetDemoHelpText:"यहाँ Excel फ़ाइल आयात करके देखें। पहला आयात डेमो के नमूना उत्पादों को बदलता है। मेरी दुकान पर लौटें से अपना स्टॉक देखें।",
+      stockHelpText:"उत्पाद चुनें और आज बिकी, मिली और खराब इकाइयों की कुल संख्या सेव करें। कई उत्पादों के लिए दैनिक Excel टेम्पलेट डाउनलोड करें, भरें और अपलोड करें। बचा स्टॉक अगले दिन जुड़ता है।",
+      profitHelpText:"पिछले सात दिनों का बिक्री मुनाफ़ा और खराब माल का नुकसान देखें। अन्य खर्च दर्ज करके बचा मुनाफ़ा देखें।",
+      adviceHelpText:"खरीदें में सुझाई गई मात्रा दिखती है। छूट पर बेचें में एक्सपायरी से पहले बच सकने वाला स्टॉक दिखता है। न खरीदें में एक्सपायरी, घाटा या कम माँग के संकेत दिखते हैं। स्टॉक विवरण के लिए उत्पाद चुनें।",
       emptyGoods:"आपकी स्टॉक सूची खाली है। सामान जोड़ें या Excel फ़ाइल आयात करें।",
       emptyStock:"बिक्री, प्राप्त माल या खराब इकाइयाँ दर्ज करने से पहले सामान जोड़ें।",
       emptyProfit:"मुनाफ़ा और घाटा देखने के लिए सामान जोड़ें और बिक्री दर्ज करें।",
@@ -327,14 +329,6 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
 
   switchInventory("shop");
 
-  const tourKey="shop-goods.quick-tour.seen";
-  let tourOpen=items.length===0;
-  try {
-    if (localStorage.getItem(tourKey)==="1") tourOpen=false;
-  } catch {
-    // The tour still works when browser storage is unavailable.
-  }
-
   function saveInventory() {
     try {
       localStorage.setItem(storageKey(mode),JSON.stringify({items,importName:state.importName,day:state.day,
@@ -445,14 +439,18 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <tbody>${list.map(item=>`<tr><td><button class="product" data-item="${item.id}" aria-label="${esc(productLabel(item))}">${esc(item.name)}</button></td><td>${esc(item.brand)}</td><td>${esc(item.size)}</td><td class="result">${fmt(available(item))}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
+  function featureHelp(label,description) {
+    return `<details class="feature-help"><summary>${label}</summary><p class="muted">${description}</p></details>`;
+  }
+
   function goods() {
     const t=words();
-    const sheet=state.panel==="sheet" ? `<div class="panel"><form data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
+    const sheet=state.panel==="sheet" ? `<div class="panel">${featureHelp(t.sheetHelp,mode==="shop"?t.sheetHelpText:t.sheetDemoHelpText)}<form data-sheet-form><p class="muted">${mode==="demo"&&!state.importName?`${t.demoImportHelp} `:""}${t.importHelp}</p>
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
       <button class="primary" ${state.pending?"disabled":""}>${state.pending?t.importing:t.importAction}</button>
       <p class="message" data-import-status role="status"></p></form>
       ${mode==="shop"?`<div class="row import-demo"><button type="button" data-mode="demo" ${state.pending?"disabled":""}>${t.tryDemo}</button><p class="muted">${t.demoImportNote}</p></div>`:""}</div>` : "";
-    const product=state.panel==="new" ? `<form class="panel" data-new-form><div class="form-grid">
+    const product=state.panel==="new" ? `<form class="panel" data-new-form>${featureHelp(t.newHelp,t.newHelpText)}<div class="form-grid">
       <label>${t.name}<input name="name" maxlength="70" required></label><label>${t.brand}<input name="brand" maxlength="50"></label>
       <label>${t.size}<input name="size" maxlength="30" required></label><label>${t.category}<select name="category">${allCategories().map(id=>`<option value="${esc(id)}">${esc(categoryLabel(t,id))}</option>`).join("")}</select></label>
       <label>${t.opening}<input name="opening" type="number" min="0" step="any" value="0" required></label>
@@ -462,18 +460,18 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <label>${t.price} (₹)<input name="price" type="number" min="0" step="0.01"></label>
       </div><button class="primary">${t.save}</button></form>` : "";
     return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new">${t.newItem}</button><button data-panel="sheet">${t.link}</button></div></div>
-      ${sheet}${product}
+      ${featureHelp(t.goodsHelp,t.goodsHelpText)}${sheet}${product}
       ${state.importName?`<p class="muted">${esc(state.importName)}</p>`:""}
       ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}${items.length?`${searchBar()}<div data-catalog></div>`:`<p class="panel">${t.emptyGoods}</p>`}`;
   }
 
-  function emptyTab(title,message) {
-    return `<h2>${title}</h2><div class="panel"><p>${message}</p><button data-tab="goods">${words().goods}</button></div>`;
+  function emptyTab(title,message,help) {
+    return `<h2>${title}</h2>${help}<div class="panel"><p>${message}</p><button data-tab="goods">${words().goods}</button></div>`;
   }
 
   function stock() {
     const t=words();
-    if (!items.length) return emptyTab(t.stock,t.emptyStock);
+    if (!items.length) return emptyTab(t.stock,t.emptyStock,featureHelp(t.stockHelp,t.stockHelpText));
     const item=items.find(product=>product.id===state.item);
     const daily=state.panel==="daily" ? `<form class="panel" data-daily-form><p class="muted">${t.dailyHelp}</p>
       <div class="form-grid"><label>${t.importFile}<input type="file" name="workbook" accept=".xlsx" required></label></div>
@@ -494,17 +492,17 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       <button class="primary">${t.update}</button><p class="message" role="status" data-stock-message>${state.stockMessage?t[state.stockMessage]:""}</p></form>`:"";
     return `<div class="row"><h2>${t.stock}</h2><div class="actions">
       <button data-panel="daily">${t.dailyUpload}</button><button data-daily-template>${t.dailyTemplate}</button></div></div>
-      <p class="muted">${t.choose}</p>${daily}${state.dailyMessage?`<p class="message" role="status">${esc(state.dailyMessage)}</p>`:""}${searchBar()}${edit}<div data-catalog></div>`;
+      ${featureHelp(t.stockHelp,t.stockHelpText)}<p class="muted">${t.choose}</p>${daily}${state.dailyMessage?`<p class="message" role="status">${esc(state.dailyMessage)}</p>`:""}${searchBar()}${edit}<div data-catalog></div>`;
   }
 
   function profit() {
     const t=words();
-    if (!items.length) return emptyTab(t.profit,t.emptyProfit);
+    if (!items.length) return emptyTab(t.profit,t.emptyProfit,featureHelp(t.profitHelp,t.profitHelpText));
     const totals=items.reduce((summary,item)=>[summary[0]+recordedMargin(item),summary[1]+recordedLoss(item),summary[2]+(item.damaged??0)],[0,0,0]);
     const hasMissing=items.some(hasMissingAmounts);
     const examples=mode!=="demo" || state.importName ? items.filter(item=>unitsSold(item)>0).slice(0,6) :
       ["P003","P030","P002"].map(id=>items.find(item=>item.id===id)).filter(Boolean);
-    return `<h2>${t.profit}</h2><p class="muted">${t.period}</p><div class="metrics">
+    return `<h2>${t.profit}</h2>${featureHelp(t.profitHelp,t.profitHelpText)}<p class="muted">${t.period}</p><div class="metrics">
       <div class="metric"><span>${t.gross}</span><strong>${currency(totals[0])}</strong></div>
       <div class="metric warm" data-damage-loss><span>${t.damageLoss}</span><strong>${currency(totals[1])}</strong><span>${t.damaged}: ${fmt(totals[2])}</span></div>
       <div class="metric" data-actual-profit><span>${t.result}</span><strong>${currency(totals[0]-totals[1]-state.otherCosts)}</strong></div>
@@ -580,20 +578,10 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
         best[candidate.type]={item,...candidate};
       }
     }
-    return `<h2>${t.advice}</h2><div class="recommendations">${Object.entries(best).map(([type,entry])=>
+    return `<h2>${t.advice}</h2>${featureHelp(t.adviceHelp,t.adviceHelpText)}<div class="recommendations">${Object.entries(best).map(([type,entry])=>
       `<section class="recommendation ${type}"><h3>${t[type]}</h3>${entry?
         `<div><button class="product" data-item="${esc(entry.item.id)}">${esc(productLabel(entry.item))}</button><p>${esc(entry.detail)}</p></div>`:
         `<p class="muted">${t.noAction}</p>`}</section>`).join("")}</div>`;
-  }
-
-  function quickTour() {
-    const t=words();
-    const steps=[[t.goods,t.tourGoods],[t.stock,t.tourStock],[t.profit,t.tourProfit],[t.advice,t.tourAdvice]];
-    return `<section class="panel quick-tour" id="quick-tour" aria-labelledby="quick-tour-title" ${tourOpen?"":"hidden"}>
-      <div class="row"><h2 id="quick-tour-title">${t.quickTour}</h2><button data-tour="close">${t.closeTour}</button></div>
-      <ul>${steps.map(([title,description])=>`<li><h3>${title}</h3><p class="muted">${description}</p></li>`).join("")}</ul>
-      <p class="muted tour-tip">${t.tourTip}</p>
-    </section>`;
   }
 
   function render() {
@@ -601,9 +589,9 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     const t=words();
     root.lang=lang;
     app.innerHTML=`<header><div class="row"><div><h1 id="catalog-title">Shop Goods</h1><p class="muted">${mode==="demo"?t.demoMode:t.myShop}</p></div>
-      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<button data-tour="toggle" aria-controls="quick-tour" aria-expanded="${tourOpen}">${t.quickTour}</button><button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
+      <div class="actions">${mode==="demo"?`<button data-mode="shop" ${state.pending?"disabled":""}>${t.returnShop}</button>`:""}<button data-lang="en" aria-pressed="${lang==="en"}">English</button><button lang="hi" data-lang="hi" aria-pressed="${lang==="hi"}">हिंदी</button></div></div>
       <nav aria-label="Shop Goods">${tabs.map(tab=>`<button data-tab="${tab}" aria-pressed="${state.tab===tab}">${t[tab]}</button>`).join("")}</nav></header>
-      <main>${quickTour()}${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>`;
+      <main>${state.storageError?`<p class="message" role="status">${t.storageError}</p>`:""}${({goods,stock,profit,advice})[state.tab]()}</main>`;
     renderTable();
   }
 
@@ -621,17 +609,6 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   app.addEventListener("click",event=>{
     const button=event.target.closest("button");
     if (!button || button.type==="submit" && button.form) return;
-    if (button.dataset.tour) {
-      tourOpen=button.dataset.tour==="toggle" && !tourOpen;
-      if (!tourOpen) {
-        try { localStorage.setItem(tourKey,"1"); } catch {
-          // Dismissal lasts for this visit when browser storage is unavailable.
-        }
-      }
-      render();
-      app.querySelector(tourOpen?'[data-tour="close"]':'[data-tour="toggle"]')?.focus();
-      return;
-    }
     if (button.dataset.mode) {
       if (switchInventory(button.dataset.mode)) {
         render();
