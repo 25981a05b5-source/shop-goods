@@ -378,6 +378,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     Object.assign(item,{cost,price});
   }
 
+  const salesHistoryDays=184;
+
   function rollStockDay() {
     const elapsed=-daysFromToday(state.day);
     if (!(elapsed>0)) return;
@@ -390,7 +392,11 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       delete item.stockAdjustment;
       item.incoming=incoming(item);
       item.marginHistory=[...Array(Math.min(6,elapsed-1)).fill(0),saleMargin(item,item.sold),...historicalMargins(item)].slice(0,6);
-      item.history=[...Array(Math.min(60,elapsed-1)).fill(null),item.sold,...item.history].slice(0,60);
+      const sales=elapsed<=salesHistoryDays
+        ? [...Array(elapsed-1).fill(null),item.sold,...item.history].slice(0,salesHistoryDays)
+        : [];
+      while (sales.length && sales.at(-1)===null) sales.pop();
+      item.history=sales;
       item.damageHistory=history;
       item.sold=null;
       item.received=0;
