@@ -24,7 +24,7 @@ Demand is estimated per variant. Built-in demo products use a 15-day daily sales
 
 ## Try the demo
 
-Select **Try demo data** to explore 240 sample products with stock, sales, and reorder examples. Try the same manual and Excel workflows in demo mode, then select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
+Judges can open **Add Goods**, select **Import spreadsheet**, and then select **Add demo data**. Opening the import panel leaves your shop inventory as it is. Selecting the demo button opens 240 sample products with stock, sales, and reorder examples in a separate demo. The Excel workbook form is a separate action. Select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
 
 New products begin with no sales history. For your own products, demand uses up to 15 recorded sales days, including today when recorded. An inventory workbook supplies the physical shelf count. Daily sales are entered in **Stock Updates**.
 
