@@ -5,6 +5,13 @@
 
 Shop Goods helps shopkeepers turn daily stock records into reorder decisions. It brings sales, deliveries, expiry and costs together so an owner can see what is on the shelf, what is already on order and what may run out before the next delivery.
 
+## Judge walkthrough
+
+1. Open the [live Shop Goods app](https://25981a05b5-source.github.io/shop-goods/) in desktop Chrome or Edge. Use a fresh browser profile if you already have shop records on this device.
+2. Go to **Stock → Upload sheet** and select [Sample stock deatils.xlsx](https://raw.githubusercontent.com/25981a05b5-source/shop-goods/main/demo/Sample%20stock%20deatils.xlsx). A fresh catalog should show **1,000 products**.
+3. Go to **Daily Sales → Upload daily Excel** and select [Daily sales.xlsx](https://raw.githubusercontent.com/25981a05b5-source/shop-goods/main/demo/Daily%20sales.xlsx). The upload should update **40 products**. For a quick check, search Stock for `SG0727`. Buttermilk should go from **23 to 18 units** after recording 5 sold.
+4. Open **Earnings** to review the recorded sales margins. To test a restock, edit a **Stock units** value in the same inventory workbook, save it in Excel, and click **↻** beside **Upload sheet**. The new shelf count should appear.
+
 ## Run the prototype
 
 Download or clone the repository, then open `index.html` in a modern browser. Keep its accompanying JavaScript and `vendor` directory in place. There is no build step, package installation or server setup. The interface offers English and Hindi output. The app uses the bundled SheetJS Community Edition to read Excel workbooks in the browser.
