@@ -3,7 +3,7 @@
 **Hackathon vertical** — Industries  
 **Built for** — Small shop and supermarket owners
 
-Shop Goods helps shopkeepers turn daily stock records into reorder decisions. It brings sales, deliveries, expiry and costs together so an owner can see what is on the shelf, what is already on order and what may run out before the next delivery.
+Shop Goods helps small shops and supermarkets manage inventory using the Excel workbooks they already maintain. Connect a stock workbook to sync saved changes and upload daily sales to see what is left on the shelf. Shop Goods tracks sales margins and spoilage and uses recent sales, expiry dates, and supplier lead times to suggest what to buy, discount, or skip.
 
 ## Judge walkthrough
 
