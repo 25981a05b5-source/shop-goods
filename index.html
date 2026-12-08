@@ -134,13 +134,13 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       name:"Product", brand:"Brand", size:"Size", onShelf:"In stock", newItem:"Add product", link:"Upload sheet",
       syncTitle:"Excel sync", syncShortcut:"Sync Excel", syncChecked:"Excel checked. Auto-sync is on.", syncAllow:"Allow access",
       syncDisconnect:"Disconnect", syncLast:(time)=>`Last synced ${time}`,
-      syncIdle:"Use Upload sheet to choose your Excel workbook once. Saved changes sync while Shop Goods is open.",
+      syncIdle:"No Excel workbook is connected.",
       syncActive:"Auto-sync is on.", syncSession:"Auto-sync is on for this visit. Your browser couldn’t remember the file.",
       syncPermission:"Allow read access to resume sync.", syncMissing:"File unavailable. Check its location or choose it again.",
       syncInvalid:"Check the inventory columns and values in the Excel file. Your current stock is unchanged.",
       syncLinkError:"The new workbook couldn’t be remembered. The previous connection is still active.",
       syncRetry:"The workbook couldn’t be read. Shop Goods will retry.", syncStorage:"Your browser couldn’t save this update. Keep this tab open to retain it.",
-      syncPickerError:"File access is unavailable here. Use the manual upload below.", syncUnsupported:"Auto-sync is unavailable in this browser. You can still upload an Excel file.",
+      syncPickerError:"File access is unavailable here. Use the manual upload below.", syncUnsupported:"This browser doesn’t support direct Excel sync.",
       importFile:"Excel workbook (.xlsx)", importAction:"Upload workbook", importing:"Uploading…",
       importHelp:"Matching Product IDs get the workbook’s shelf count and keep their daily entries and sales history.",
       importDone:(count)=>`${count} product${count==="1"?"":"s"} imported.`, importError:"Could not read this Excel workbook.",
@@ -196,13 +196,13 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       name:"सामान", brand:"ब्रांड", size:"साइज़", onShelf:"बचा स्टॉक", newItem:"सामान जोड़ें", link:"शीट अपलोड करें",
       syncTitle:"Excel सिंक", syncShortcut:"Excel सिंक करें", syncChecked:"Excel जाँच लिया गया। अपने आप अपडेट चालू है।", syncAllow:"अनुमति दें",
       syncDisconnect:"फ़ाइल हटाएँ", syncLast:(time)=>`पिछला अपडेट ${time}`,
-      syncIdle:"Excel फ़ाइल एक बार अपलोड करें। Shop Goods खुला रहने पर सेव किए गए बदलाव सिंक होंगे।",
+      syncIdle:"कोई Excel फ़ाइल जुड़ी नहीं है।",
       syncActive:"अपने आप अपडेट चालू है।", syncSession:"इस बार अपने आप अपडेट चालू है। ब्राउज़र फ़ाइल याद नहीं रख सका।",
       syncPermission:"अपडेट फिर शुरू करने के लिए फ़ाइल पढ़ने की अनुमति दें।", syncMissing:"फ़ाइल नहीं मिली। उसका स्थान जाँचें या उसे फिर चुनें।",
       syncInvalid:"Excel में स्टॉक के कॉलम और मान जाँचें। आपका मौजूदा स्टॉक वैसा ही है।",
       syncLinkError:"नई फ़ाइल याद नहीं रखी जा सकी। पुरानी फ़ाइल का कनेक्शन चालू है।",
       syncRetry:"फ़ाइल नहीं पढ़ी जा सकी। Shop Goods फिर कोशिश करेगा।", syncStorage:"ब्राउज़र इस अपडेट को सेव नहीं कर सका। इसे बनाए रखने के लिए टैब खुला रखें।",
-      syncPickerError:"यहाँ फ़ाइल से कनेक्शन उपलब्ध नहीं है। नीचे से फ़ाइल अपलोड करें।", syncUnsupported:"इस ब्राउज़र में अपने आप अपडेट उपलब्ध नहीं है। आप Excel फ़ाइल अपलोड कर सकते हैं।",
+      syncPickerError:"यहाँ फ़ाइल से कनेक्शन उपलब्ध नहीं है। नीचे से फ़ाइल अपलोड करें।", syncUnsupported:"इस ब्राउज़र में सीधे Excel सिंक की सुविधा नहीं है।",
       importFile:"Excel फ़ाइल (.xlsx)", importAction:"फ़ाइल अपलोड करें", importing:"अपलोड हो रहा है…",
       importHelp:"समान उत्पाद आईडी का बचा स्टॉक फ़ाइल से अपडेट होगा। दैनिक एंट्री और पुरानी बिक्री बनी रहेंगी।",
       importDone:(count)=>`${count} उत्पाद आयात किए गए।`, importError:"Excel फ़ाइल नहीं पढ़ी जा सकी।",
@@ -444,10 +444,11 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const connected=stockSync.connected;
     if (!stockSync.supported) return `<p class="panel">${t.syncUnsupported}</p>`;
     const at=state.sheetSync?.id===stockSync.status.id ? state.sheetSync?.at : null;
-    const statusText=state.storageError && ["syncActive","syncChecked","syncSession"].includes(key)?t.syncStorage:t[key];
+    const statusText=state.storageError && ["syncActive","syncChecked","syncSession"].includes(key)?t.syncStorage:
+      state.panel==="sync" && key==="syncPickerError"?t.syncIdle:t[key];
     return `<div class="panel"><div class="row"><strong>${t.syncTitle}</strong>
       ${connected?`<div class="actions">${key==="syncPermission"?`<button type="button" data-sync="allow">${t.syncAllow}</button>`:""}
-      <button type="button" data-sync="disconnect">${t.syncDisconnect}</button></div>`:""}</div>
+      ${state.panel==="sheet"?`<button type="button" data-sync="disconnect">${t.syncDisconnect}</button>`:""}</div>`:""}</div>
       <p class="muted" role="status">${name?`${esc(name)} · `:""}${statusText}${connected && at?` · ${t.syncLast(new Date(at).toLocaleString(locale()))}`:""}</p></div>`;
   }
 
@@ -473,7 +474,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       </div><button class="primary">${t.save}</button></form>` : "";
     return `<div class="row"><h2>${t.goods}</h2><div class="actions"><button class="primary" data-panel="new" data-guide-anchor="add">${t.newItem}</button><button data-panel="sheet" data-guide-anchor="import">${t.link}</button>
       <button type="button" class="sync-shortcut" data-sync="shortcut" aria-label="${t.syncShortcut}" title="${t.syncShortcut}"><span aria-hidden="true">↻</span></button></div></div>
-      ${state.panel==="sheet"?`<div data-sync-controls>${syncControls()}</div>`:""}${sheet}${product}
+      ${["sheet","sync"].includes(state.panel)?`<div data-sync-controls>${syncControls()}</div>`:""}${sheet}${product}
       ${state.importName?`<p class="muted">${esc(state.importName)}</p>`:""}
       ${state.message ? `<p class="message" role="status">${esc(state.message)}</p>` : ""}<div data-goods-catalog>${goodsCatalog()}</div>`;
   }
@@ -825,14 +826,22 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       return;
     }
     const syncAction=button.dataset.sync;
-    if (syncAction==="shortcut" || button.dataset.panel==="sheet" && stockSync.supported) {
+    if (syncAction==="shortcut") {
+      if (state.panel!=="sync") {
+        state.panel="sync";
+        render();
+        app.querySelector('[data-sync="shortcut"]')?.focus();
+      }
+      void stockSync.checkNow();
+      return;
+    }
+    if (button.dataset.panel==="sheet" && stockSync.supported) {
+      void stockSync.choose();
       if (state.panel!=="sheet") {
         state.panel="sheet";
         render();
-        app.querySelector(syncAction?'[data-sync="shortcut"]':'[data-panel="sheet"]')?.focus();
+        app.querySelector('[data-panel="sheet"]')?.focus();
       }
-      if (syncAction) void stockSync.checkNow();
-      else void stockSync.choose();
       return;
     }
     if (syncAction==="allow") { void stockSync.allowAccess(); return; }
