@@ -102,11 +102,3 @@ function readDailyStock(buffer,today) {
   if (entries.length>5000 || rows.length>=5100) throw new Error("size");
   return entries;
 }
-
-function downloadDailyStock(items,today) {
-  const workbook=XLSX.utils.book_new();
-  const rows=[["Product ID","Product","Units sold","Units received","Damaged or spoiled units","Date"],
-    ...items.map(item=>[item.sku||item.id,item.name,null,null,null,today])];
-  XLSX.utils.book_append_sheet(workbook,XLSX.utils.aoa_to_sheet(rows),"Daily stock");
-  XLSX.writeFile(workbook,`Shop-Goods-Stock-${today}.xlsx`);
-}
