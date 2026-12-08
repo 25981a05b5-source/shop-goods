@@ -118,7 +118,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       expiresToday:"Expires today. Keep it out of the discount list.",
       goods:"Stock", stock:"Daily Sales", profit:"Earnings", advice:"Recommendations", myShop:"Your shop",
       demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Add demo data", returnShop:"Back to my shop",
-      demoImportNote:"Explore 240 sample products in a separate demo.",
+      demoImportNote:"Explore 240 sample products and six months of sales in a separate demo.",
       appearance:"Appearance", light:"Light", dark:"Dark", guide:"First-visit guide",
       guideSkip:"Skip", guideNext:"Next", guideDone:"Done",
       guideAdd:"Add an item to your inventory. Start with the product name, pack size, and current stock.",
@@ -174,7 +174,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       expiresToday:"आज एक्सपायर होगा। इसे छूट पर न बेचें।",
       goods:"स्टॉक", stock:"दैनिक बिक्री", profit:"कमाई", advice:"स्टॉक की सलाह", myShop:"आपकी दुकान",
       demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा जोड़ें", returnShop:"मेरी दुकान पर लौटें",
-      demoImportNote:"अलग डेमो में 240 नमूना उत्पाद देखें।",
+      demoImportNote:"अलग डेमो में 240 नमूना उत्पाद और छह महीने की बिक्री देखें।",
       appearance:"रंग थीम", light:"हल्की", dark:"गहरी", guide:"पहली बार के लिए मार्गदर्शन",
       guideSkip:"छोड़ें", guideNext:"आगे", guideDone:"हो गया",
       guideAdd:"अपनी स्टॉक सूची में सामान जोड़ें। नाम, पैक का साइज़ और मौजूदा स्टॉक दर्ज करें।",
@@ -254,6 +254,8 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
   };
 
+  const salesHistoryDays=184;
+
   function createDemoItems() {
     let randomState = 46729;
     const pick = (max) => { randomState = (Math.imul(1664525,randomState) + 1013904223) >>> 0; return randomState % max; };
@@ -321,7 +323,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       orderedItems:new Set(saved?.orderedItems ?? []),
       state:{tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,
         otherCosts:saved?.otherCosts??0,importName:saved?.importName??"",message:"",dailyMessage:"",panel:"",
-        pending:false,stockMessage:"",storageError:false,day:saved?.day||isoDay(0)}
+        pending:false,stockMessage:"",storageError:false,newDemo:nextMode==="demo"&&!saved,day:saved?.day||isoDay(0)}
     };
   }
 
@@ -330,6 +332,11 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     if (mode) sessions.set(mode,{items,state,orderedItems});
     ({items,state,orderedItems}=sessions.get(nextMode)??loadSession(nextMode));
     mode=nextMode;
+    if (mode==="demo") {
+      rollStockDay();
+      if (fillDemoHistory(state.newDemo)) saveInventory();
+      state.newDemo=false;
+    }
     return true;
   }
 
@@ -384,7 +391,37 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     Object.assign(item,{cost,price});
   }
 
-  const salesHistoryDays=184;
+  function fillDemoHistory(isNewSample=false) {
+    const pastDays=Array.from({length:salesHistoryDays},(_,index)=>isoDay(-index-1));
+    let changed=false;
+    for (const item of items) {
+      if (!item.sample || item.history.length===salesHistoryDays && item.history.every(Number.isFinite)) continue;
+      const margins=[...historicalMargins(item)];
+      const damage=[...(item.damageHistory??[])];
+      const damageDates=new Set(damage.map(entry=>entry.day));
+      const sampleNumber=Number(item.id.slice(1));
+      item.history=Array.from(pastDays,(day,index)=>{
+        const units=item.history[index];
+        if (Number.isFinite(units)) {
+          if (isNewSample) margins[index]=saleMargin(item,units);
+          return units;
+        }
+        const pattern=sampleNumber*37+Math.floor(Date.parse(day)/86400000);
+        const sampleUnits=item.name==="Brown rice"?Number(pattern%5===0):pattern%11;
+        margins[index]=saleMargin(item,sampleUnits);
+        if (pattern%37===0 && !damageDates.has(day)) {
+          const unitsDamaged=1+pattern%3;
+          damage.push({day,units:unitsDamaged,loss:lossAtCost(item,unitsDamaged)});
+        }
+        return sampleUnits;
+      });
+      item.marginHistory=margins;
+      item.damageHistory=damage.sort((a,b)=>b.day.localeCompare(a.day));
+      if (isNewSample) item.reportMarginDays=salesHistoryDays;
+      changed=true;
+    }
+    return changed;
+  }
 
   function rollStockDay() {
     const elapsed=-daysFromToday(state.day);
@@ -414,6 +451,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     }
     state.day=isoDay(0);
     state.dailyMessage="";
+    if (mode==="demo") fillDemoHistory();
     saveInventory();
   }
 
@@ -601,7 +639,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
     const financialColumns=["Units sold","Sales margin (INR)","Damage loss (INR)","Product result (INR)","Partial records","Legacy estimates"];
     addSheet("Summary",[
       ["Shop Goods six-month Earnings report"],
-      ["Inventory",mode==="demo"?"Demo":"Your shop"],
+      ["Inventory",mode==="demo"?"Demo (sample data)":"Your shop"],
       ["From",days.at(-1)],["Through",days[0]],["Days with records",daily.size],
       [],financialColumns,
       [overall.units,round(overall.margin),round(overall.damage),round(overall.net),overall.missing,overall.estimated],
@@ -624,7 +662,7 @@ body{background:light-dark(#f6f3ec,#181d2a);padding:12px}
       ["Product ID","Product","Brand","Pack size","Damage loss (INR)","Loss-making days","Loss on those days (INR)",
         "Product result (INR)","Partial records","Legacy estimates"],...losses
     ],[22,27,21,15,21,19,25,23,19,19]);
-    XLSX.writeFile(workbook,`Shop-Goods-Earnings-${days[0]}.xlsx`);
+    XLSX.writeFile(workbook,`Shop-Goods-${mode==="demo"?"Demo-":""}Earnings-${days[0]}.xlsx`,{compression:true});
   }
 
   function discountPriceText(item,expiryDays) {
