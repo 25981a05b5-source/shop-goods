@@ -34,6 +34,12 @@ The first-visit guide points to five controls, one at a time. Choose **Next** to
 
 Choose the sun or moon beside **Your shop** to switch between light and dark. The site follows the device’s theme until you make a choice, then remembers your choice in the current browser.
 
+## Download a six-month Earnings report
+
+In **Earnings**, select **Download six-month report** to save an Excel workbook. It includes a summary, daily totals, sales margins and damage losses by product and date, and a separate list of goods with recorded losses. The report covers today and up to 184 past days available in the current browser. Dates without entries are skipped.
+
+The report marks older sales with estimated or missing amounts. It uses recorded product-specific damage and spoilage costs. The Earnings expense entry covers a rolling seven-day period, so the workbook excludes that entry and undated spoilage from the six-month product totals.
+
 ## Try the demo
 
 Judges can open **Stock**, select **Import spreadsheet**, and then select **Add demo data**. Opening the import panel leaves your shop inventory as it is. Selecting the demo button opens 240 sample products with stock, sales, and reorder examples in a separate demo. The Excel workbook form is a separate action. Select **Back to my shop** to return to your own inventory. Demo edits stay in that browser’s separate demo inventory. The app opens in your shop on reload.
