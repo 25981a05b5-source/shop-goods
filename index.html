@@ -67,14 +67,12 @@
     #shop-stock-catalog .metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:12px}
     #shop-stock-catalog .metric {padding:12px;background:var(--soft);border-radius:10px;display:grid;gap:2px}
     #shop-stock-catalog .metric strong {font-size:clamp(20px,3vw,30px);line-height:1.12;font-variant-numeric:tabular-nums}
-    #shop-stock-catalog .metric.warm,#shop-stock-catalog .badge.hold {background:var(--gold-bg);color:var(--gold)}
-    #shop-stock-catalog .suggestions {display:grid;gap:7px;margin-top:12px;padding:0;list-style:none}
-    #shop-stock-catalog .suggestions li {display:grid;grid-template-columns:minmax(88px,.65fr) minmax(135px,1fr) minmax(130px,2fr);gap:10px;align-items:center;padding:11px 13px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
-    #shop-stock-catalog .suggestions li.is-ordered {background:light-dark(#e3f5e8,#203e31);border-color:light-dark(#74a783,#679776)}
-    #shop-stock-catalog .suggestions .order-check {display:flex;align-items:center;gap:7px;width:fit-content;min-height:32px;margin-top:3px;cursor:pointer}
-    #shop-stock-catalog .order-check input {width:18px;height:18px;min-height:0;margin:0;accent-color:light-dark(#21643b,#77c997)}
-    #shop-stock-catalog .badge {background:var(--soft);color:var(--accent);border-radius:8px;padding:5px 7px;font-weight:700;width:fit-content}
-    #shop-stock-catalog .badge.wait {background:var(--bg);color:var(--muted)}
+    #shop-stock-catalog .metric.warm {background:var(--gold-bg);color:var(--gold)}
+    #shop-stock-catalog .recommendations {display:grid;gap:8px;margin-top:12px}
+    #shop-stock-catalog .recommendation {display:grid;grid-template-columns:minmax(9rem,1fr) minmax(0,3fr);gap:4px 15px;align-items:start;padding:11px 13px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+    #shop-stock-catalog .recommendation h3 {color:var(--accent)}
+    #shop-stock-catalog .recommendation.discount h3,#shop-stock-catalog .recommendation.noBuy h3 {color:var(--gold)}
+    #shop-stock-catalog .recommendation .product {overflow-wrap:anywhere}
     #shop-stock-catalog .message {padding:7px 0;color:var(--gold)}
     #shop-stock-catalog [hidden] {display:none!important}
     @media(max-width:800px) {
@@ -85,8 +83,7 @@
       #shop-stock-catalog nav {grid-template-columns:repeat(2,minmax(0,1fr))}
       #shop-stock-catalog .search:not(.single) {grid-template-columns:1fr}
       #shop-stock-catalog th,#shop-stock-catalog td {padding:7px 5px}
-      #shop-stock-catalog .suggestions li {grid-template-columns:auto 1fr}
-      #shop-stock-catalog .suggestion-detail {grid-column:1/-1}
+      #shop-stock-catalog .recommendation {grid-template-columns:1fr}
     }
 
 
@@ -106,15 +103,14 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
   const app = root.querySelector("[data-app]");
   const copy = {
     en: {
-      lead:"Supplier lead time (days)", expired:(count)=>`Expired stock: ${count} units should be removed.`,
-      showAll:(n)=>`Show all ${n} items that are fine`, fewer:"Show fewer",
+      lead:"Supplier lead time (days)", expired:(count)=>`Remove ${count} expired units from sale.`,
+      expiresToday:"Expires today. Keep it out of the discount list.",
       goods:"Add Goods", stock:"Stock Updates", profit:"Profit & Loss", advice:"Recommendations", myShop:"Your shop",
       demoMode:"Demo mode. Changes stay in this demo.", tryDemo:"Add demo data", returnShop:"Back to my shop",
       demoImportNote:"Explore 240 sample products in a separate demo.",
       emptyGoods:"Your inventory is empty. Add a product manually or import an Excel workbook.",
       emptyStock:"Add a product before recording sales, receipts, or damaged units.",
       emptyProfit:"Add products and record sales to see profit and loss.",
-      emptyAdvice:"Add products and record sales to get reorder recommendations.",
       search:"Search by name, brand or size", productSort:"By product category", lowSort:"Least sold first", highSort:"Most sold first",
       category:"Product category", all:"All categories", essentials:"Daily goods", spices:"Spices", snacks:"Snacks",
       drinks:"Drinks", household:"Household goods", oils:"Cooking oils", other:"Other products",
@@ -127,7 +123,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       importRow:(row)=>`Check the product ID, stock, prices and expiry date on row ${row}.`,
       importSize:"Choose an .xlsx workbook under 5 MB with no more than 5,000 products.", importEmpty:"No products found.",
       storageError:"Browser storage is unavailable or full. These changes will reset on reload.",
-      batch:"Batch ID", salesNeeded:"Record today’s sales to estimate demand.",
+      batch:"Batch ID",
       count:(total)=>`${total} product${total==="1"?"":"s"}`, none:"No products match this search.", save:"Save", opening:"Opening stock",
       choose:"Search, then select the product to update.",
       sold:"Units sold today", received:"Units received today", expiry:"Expiry date (optional)", remains:"Left on shelf",
@@ -144,20 +140,25 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       period:"Last 7 days, including today", otherCosts:"Other expenses in this period (₹)", applyCosts:"Update profit",
       profitNote:"Sales revenue minus the cost of goods sold, spoilage, and entered expenses.",
       missingPrices:"Sales and losses with missing prices are excluded from the totals.",
-      attention:"What needs attention today?", buy:"Buy today", wait:"Wait", hold:"Hold off", ordered:"Ordered",
-      risk:(count)=>`About ${count} may go unsold before expiry.`, weak:"Low demand or a recent gross loss.",
-      order:(quantity)=>`Order ${quantity} units. Stock may run out before replenishment.`, okay:"Stock and expected deliveries cover demand for now."
+      buy:"Buy", discount:"Sell at a discount", noBuy:"Do not buy",
+      noAction:"No product needs this action.",
+      order:(quantity)=>`Buy ${quantity} units. Stock may run out before replenishment.`,
+      discountExpiry:(date,count)=>`Expires ${date}. About ${count} units may remain unsold.`,
+      discountPrice:(price)=>`Suggested selling price: ${price} per unit.`,
+      discountMissing:"Add buy and sell prices to calculate a discount.",
+      discountNoRoom:"The selling price is too close to cost for a discount.",
+      recentLoss:(loss)=>`Recorded a loss of ${loss} over the last 7 days.`,
+      weakDemand:"Current stock is high for the recent sales rate."
     },
     hi: {
-      lead:"सप्लायर से माल आने के दिन", expired:(count)=>`एक्सपायर हो चुका माल: ${count} इकाइयाँ हटाएँ।`,
-      showAll:(n)=>`ठीक चल रहे सभी ${n} सामान दिखाएँ`, fewer:"कम दिखाएँ",
-      goods:"सामान जोड़ें", stock:"स्टॉक अपडेट", profit:"मुनाफ़ा और घाटा", advice:"खरीद की सलाह", myShop:"आपकी दुकान",
+      lead:"सप्लायर से माल आने के दिन", expired:(count)=>`एक्सपायर हो चुकी ${count} इकाइयाँ बिक्री से हटाएँ।`,
+      expiresToday:"आज एक्सपायर होगा। इसे छूट पर न बेचें।",
+      goods:"सामान जोड़ें", stock:"स्टॉक अपडेट", profit:"मुनाफ़ा और घाटा", advice:"स्टॉक की सलाह", myShop:"आपकी दुकान",
       demoMode:"डेमो मोड। बदलाव इसी डेमो में रहेंगे।", tryDemo:"डेमो डेटा जोड़ें", returnShop:"मेरी दुकान पर लौटें",
       demoImportNote:"अलग डेमो में 240 नमूना उत्पाद देखें।",
       emptyGoods:"आपकी स्टॉक सूची खाली है। सामान जोड़ें या Excel फ़ाइल आयात करें।",
       emptyStock:"बिक्री, प्राप्त माल या खराब इकाइयाँ दर्ज करने से पहले सामान जोड़ें।",
       emptyProfit:"मुनाफ़ा और घाटा देखने के लिए सामान जोड़ें और बिक्री दर्ज करें।",
-      emptyAdvice:"दोबारा खरीदने की सलाह पाने के लिए सामान जोड़ें और बिक्री दर्ज करें।",
       search:"नाम, ब्रांड या साइज़ से खोजें", productSort:"सामान की श्रेणी के हिसाब से", lowSort:"कम बिकने वाला सामान पहले", highSort:"ज़्यादा बिकने वाला सामान पहले",
       category:"सामान की श्रेणी", all:"सभी श्रेणियाँ", essentials:"रोज़मर्रा का सामान", spices:"मसाले", snacks:"नाश्ता",
       drinks:"पेय", household:"घरेलू सामान", oils:"खाने का तेल", other:"अन्य सामान",
@@ -170,7 +171,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       importRow:(row)=>`पंक्ति ${row} में उत्पाद आईडी, स्टॉक, दाम और तारीख जाँचें।`,
       importSize:"5 MB से छोटी .xlsx फ़ाइल चुनें, जिसमें अधिकतम 5,000 उत्पाद हों।", importEmpty:"कोई उत्पाद नहीं मिला।",
       storageError:"ब्राउज़र में जगह नहीं है या स्टोरेज उपलब्ध नहीं है। रीफ़्रेश करने पर बदलाव मिट जाएँगे।",
-      batch:"बैच आईडी", salesNeeded:"माँग का अनुमान लगाने के लिए आज की बिक्री दर्ज करें।",
+      batch:"बैच आईडी",
       count:(total)=>`${total} सामान`, none:"इस खोज से कोई सामान नहीं मिला।", save:"सेव करें", opening:"शुरुआती स्टॉक",
       choose:"सामान खोजें, फिर स्टॉक अपडेट करने के लिए उसे चुनें।",
       sold:"आज बिकी मात्रा", received:"आज मिली मात्रा", expiry:"एक्सपायरी तारीख (ज़रूरी नहीं)", remains:"दुकान में बचा",
@@ -187,9 +188,15 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       period:"आज समेत पिछले 7 दिन", otherCosts:"इस अवधि के दूसरे खर्च (₹)", applyCosts:"मुनाफ़ा अपडेट करें",
       profitNote:"बिक्री की रकम से बिके और खराब हुए माल की लागत और दर्ज खर्च घटाए गए हैं।",
       missingPrices:"जिन बिक्री या नुकसान के दाम उपलब्ध नहीं हैं, उन्हें कुल में शामिल नहीं किया गया है।",
-      attention:"आज किस सामान पर ध्यान दें?", buy:"आज खरीदें", wait:"अभी रुकें", hold:"अभी न खरीदें", ordered:"ऑर्डर दे दिया",
-      risk:(count)=>`एक्सपायरी से पहले लगभग ${count} की बिक्री बाकी रह सकती है।`, weak:"माँग कम है या हाल की बिक्री में घाटा हुआ है।",
-      order:(quantity)=>`${quantity} इकाइयाँ मँगाएँ। डिलीवरी से पहले स्टॉक खत्म हो सकता है।`, okay:"अभी का स्टॉक और आने वाला माल फ़िलहाल काफ़ी है।"
+      buy:"खरीदें", discount:"छूट पर बेचें", noBuy:"न खरीदें",
+      noAction:"किसी उत्पाद पर यह कार्रवाई ज़रूरी नहीं है।",
+      order:(quantity)=>`${quantity} इकाइयाँ खरीदें। नया माल आने से पहले स्टॉक खत्म हो सकता है।`,
+      discountExpiry:(date,count)=>`एक्सपायरी ${date}। लगभग ${count} इकाइयाँ बिना बिके बच सकती हैं।`,
+      discountPrice:(price)=>`सुझाया गया बिक्री मूल्य: ${price} प्रति इकाई।`,
+      discountMissing:"छूट तय करने के लिए खरीद और बिक्री के दाम दर्ज करें।",
+      discountNoRoom:"बिक्री का दाम लागत के इतना करीब है कि छूट नहीं दी जा सकती।",
+      recentLoss:(loss)=>`पिछले 7 दिनों में ${loss} का घाटा दर्ज हुआ।`,
+      weakDemand:"हाल की बिक्री के हिसाब से मौजूदा स्टॉक ज़्यादा है।"
     }
   };
   const groups = [
@@ -287,7 +294,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       orderedItems:new Set(saved?.orderedItems ?? []),
       state:{tab:"goods",queries:{goods:"",stock:""},sort:"category",category:"all",item:null,
         otherCosts:saved?.otherCosts??0,importName:saved?.importName??"",message:"",dailyMessage:"",panel:"",
-        pending:false,stockMessage:"",showAll:false,storageError:false,day:saved?.day||isoDay(0)}
+        pending:false,stockMessage:"",storageError:false,day:saved?.day||isoDay(0)}
     };
   }
 
@@ -480,49 +487,76 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       ${examples.map(item=>`<tr><td>${esc(productLabel(item))}</td><td>${item.cost==null?"—":currency(item.cost)}</td><td>${item.price==null?"—":currency(item.price)}</td><td class="result">${currency(recordedMargin(item))}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
+  function discountPriceText(item,expiryDays) {
+    const t=words();
+    if (!hasCost(item) || !Number.isFinite(item.price)) return t.discountMissing;
+    const rate = expiryDays<=2 ? 0.80 : 0.90;
+    const costInPaise = Math.ceil(item.cost*100-1e-8);
+    const suggested = Math.max(costInPaise,Math.round(item.price*100*rate))/100;
+    return suggested<item.price ? t.discountPrice(currency(suggested)) : t.discountNoRoom;
+  }
+
   function recommendation(item) {
     const t=words();
     const recent=countSales(item,15);
-    const reported=[item.sold,...item.history.slice(0,14)].filter(value=>value!==null);
+    const reported=[item.sold,...item.history.slice(0,14)].filter(Number.isFinite);
     const daily=!item.sample?(reported.length?reported.reduce((sum,value)=>sum+value,0)/reported.length:null):
       item.sold!==null?((item.sold+(recent>=15?countSales(item,14):countSales(item,59)))/(recent>=15?15:60)):
       recent>=15?recent/15:countSales(item,60)/60;
     const onShelf=available(item);
-    const expiryDays=item.expiry?daysFromToday(item.expiry):Infinity;
-    const days=Math.max(0,expiryDays);
-    const risk=Number.isFinite(days)?Math.max(0,Math.ceil(onShelf-daily*days)):0;
-    if (onShelf>0 && expiryDays<0) {
-      return {type:"hold",detail:t.expired(fmt(onShelf)),priority:1,days:0};
+    const expiryDays=daysFromToday(item.expiry);
+    if (onShelf>0 && expiryDays<=0) {
+      return {type:"noBuy",rank:expiryDays<0?0:1,tiebreak:-onShelf,
+        detail:expiryDays<0?t.expired(fmt(onShelf)):t.expiresToday};
     }
-    if (daily===null) return {type:"hold",detail:t.salesNeeded,priority:1,days};
-    if (risk>0 || daily===0 || recordedMargin(item)<recordedLoss(item)) {
-      return {type:"hold",detail:risk?t.risk(fmt(risk)):t.weak,priority:1,days};
+
+    // Only recommend a sale while the app can establish both a future expiry and excess stock.
+    if (daily!==null && expiryDays>0 && expiryDays<=7 && onShelf>daily*expiryDays) {
+      const date=new Intl.DateTimeFormat(locale(),{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})
+        .format(new Date(item.expiry));
+      const excess=Math.ceil(onShelf-daily*expiryDays);
+      return {type:"discount",rank:expiryDays,tiebreak:-excess,
+        detail:`${t.discountExpiry(date,fmt(excess))} ${discountPriceText(item,expiryDays)}`};
     }
+
+    const loss=recordedLoss(item)-recordedMargin(item);
+    if (loss>1e-9 && !hasMissingAmounts(item)) {
+      return {type:"noBuy",rank:2,tiebreak:-loss,detail:t.recentLoss(currency(loss))};
+    }
+    const excess=onShelf-daily*Math.max(14,item.lead);
+    if (reported.length>=3 && excess>0) {
+      return {type:"noBuy",rank:3,tiebreak:-excess,detail:t.weakDemand};
+    }
+    if (!(daily>0) || orderedItems.has(item.id)) return null;
+
     const shelfDays=onShelf/daily;
     const deliveryDays=daysFromToday(item.expectedDelivery);
-    const arriving=deliveryDays>=0 && deliveryDays<shelfDays?incoming(item):0;
+    const arriving=deliveryDays>=0 && deliveryDays<=shelfDays?incoming(item):0;
     const stockout=(onShelf+arriving)/daily;
-    if (stockout<=item.lead) {
-      const stockAtLeadTime=onShelf+arriving-daily*item.lead;
-      const quantity=Math.ceil(Math.max(0,daily*7-Math.max(0,stockAtLeadTime)));
-      return {type:"buy",detail:t.order(fmt(quantity)),priority:0,days:stockout};
-    }
-    return {type:"wait",detail:t.okay,priority:2,days:stockout};
+    const timeUntilOrder=stockout-item.lead;
+    if (timeUntilOrder>0) return null;
+    const stockAtLeadTime=onShelf+arriving-daily*item.lead;
+    const quantity=Math.ceil(Math.max(0,daily*7-Math.max(0,stockAtLeadTime)));
+    return {type:"buy",rank:timeUntilOrder,tiebreak:stockout,detail:t.order(fmt(quantity))};
   }
 
   function advice() {
     const t=words();
-    if (!items.length) return emptyTab(t.advice,t.emptyAdvice);
-    const list=items.map(item=>({item,...recommendation(item)})).sort((a,b)=>a.priority-b.priority||a.days-b.days);
-    const waits=list.filter(item=>item.type==="wait");
-    const examples=[...list.filter(item=>item.type==="buy"), ...list.filter(item=>item.type==="hold"), ...(state.showAll?waits:waits.slice(0,3))];
-    const more=waits.length>3?`<button data-showall aria-pressed="${!!state.showAll}">${state.showAll?t.fewer:t.showAll(waits.length)}</button>`:"";
-    return `<h2>${t.attention}</h2><ul class="suggestions">${examples.map(({item,type,detail})=>{
-      const ordered=type==="buy" && orderedItems.has(item.id);
-      const name=esc(productLabel(item));
-      const orderCheck=type==="buy"?`<label class="order-check"><input type="checkbox" data-order-item="${item.id}" aria-label="${t.ordered}: ${name}" ${ordered?"checked":""}>${t.ordered}</label>`:"";
-      return `<li class="${ordered?"is-ordered":""}"><span class="badge ${type}">${t[type]}</span><button class="product" data-item="${item.id}">${name}</button><div class="suggestion-detail"><p>${esc(detail)}</p>${orderCheck}</div></li>`;
-    }).join("")}</ul>${more}`;
+    const best={buy:null,discount:null,noBuy:null};
+    const byId=new Intl.Collator("en",{numeric:true});
+    for (const item of items) {
+      const candidate=recommendation(item);
+      if (!candidate) continue;
+      const current=best[candidate.type];
+      if (!current || (candidate.rank-current.rank || candidate.tiebreak-current.tiebreak ||
+          byId.compare(item.id,current.item.id))<0) {
+        best[candidate.type]={item,...candidate};
+      }
+    }
+    return `<h2>${t.advice}</h2><div class="recommendations">${Object.entries(best).map(([type,entry])=>
+      `<section class="recommendation ${type}"><h3>${t[type]}</h3>${entry?
+        `<div><button class="product" data-item="${esc(entry.item.id)}">${esc(productLabel(entry.item))}</button><p>${esc(entry.detail)}</p></div>`:
+        `<p class="muted">${t.noAction}</p>`}</section>`).join("")}</div>`;
   }
 
   function render() {
@@ -542,14 +576,6 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     renderTable();
   });
   app.addEventListener("change",event=>{
-    const orderItem=event.target.dataset.orderItem;
-    if (orderItem) {
-      if (event.target.checked) orderedItems.add(orderItem);
-      else orderedItems.delete(orderItem);
-      event.target.closest("li").classList.toggle("is-ordered",event.target.checked);
-      saveInventory();
-      return;
-    }
     if (event.target.matches("[data-sort]")) state.sort=event.target.value;
     else if (event.target.matches("[data-category]")) state.category=event.target.value;
     else return;
@@ -575,7 +601,6 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
       }
       return;
     }
-    if (button.hasAttribute("data-showall")) state.showAll=!state.showAll;
     if (button.dataset.lang) {lang=button.dataset.lang;state.message="";}
     if (button.dataset.tab) {state.tab=button.dataset.tab;state.stockMessage="";}
     if (button.dataset.panel) {
@@ -584,7 +609,7 @@ html,body{margin:0}body{background:#f6f3ec;padding:12px}
     }
     if (button.dataset.item) {state.item=button.dataset.item;state.tab="stock";state.stockMessage="";}
     render();
-    const keep=button.dataset.lang?`[data-lang="${button.dataset.lang}"]`:button.dataset.tab?`[data-tab="${button.dataset.tab}"]`:button.dataset.panel?`[data-panel="${button.dataset.panel}"]`:button.hasAttribute("data-showall")?"[data-showall]":"";
+    const keep=button.dataset.lang?`[data-lang="${button.dataset.lang}"]`:button.dataset.tab?`[data-tab="${button.dataset.tab}"]`:button.dataset.panel?`[data-panel="${button.dataset.panel}"]`: "";
     if (keep) app.querySelector(keep)?.focus();
     if (button.dataset.item) app.querySelector("[data-stock-form] input[name=sold]")?.focus();
   });
